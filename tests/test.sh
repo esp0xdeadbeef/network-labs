@@ -45,6 +45,27 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 repo_name="$(basename "${repo_root}")"
 test_dir="${repo_root}/tests"
 
+# THE REPOSITORY'S OWN TEST TOOLING GOES ON PATH.
+#
+# Every repository ships helpers under `tests/lib/bin` -- `flake-archive-offline`
+# above all -- and the cases CALL them by bare name. Nothing put that directory on
+# PATH, so on a developer machine 14 of this repository's 98 entrypoints died with
+#
+#   tests/test-sat-wireguard-host128-core-split.sh: line 25:
+#     flake-archive-offline: command not found
+#   FAIL tests/test-sat-wireguard-host128-core-split.sh (exit 127)
+#
+# while CI passed the same cases: the workflow exports a PATH of its own. A runner
+# that only works when someone else configured the environment is not a gate --
+# the local sweep and the matrix must agree on what the suite is.
+#
+# Prepended, not replaced: the helpers shadow nothing, and the store paths CI
+# needs stay behind them.
+if [[ -d "${test_dir}/lib/bin" ]]; then
+  PATH="${test_dir}/lib/bin:${PATH}"
+  export PATH
+fi
+
 # --- configuration ---
 default_jobs="$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || printf '1')"
 jobs="${TEST_JOBS:-${default_jobs}}"
@@ -111,8 +132,54 @@ if [[ ${#test_files[@]} -eq 0 ]]; then
 fi
 
 # --- run ---
+# SCRATCH SPACE THAT IS NOT RAM.
+#
+# A case stages whole control-plane models under `mktemp -d`: the HAT's compiled
+# CPM alone is 322 MB (measured), and FS-265-HDS-010-SDS-010-SMS-010 writes five
+# mutated copies of it for two inventories -- ~3.2 GB for one case. On a host
+# where /tmp is a tmpfs (measured here: 16 GB, RAM-backed) a four-way sweep
+# exhausts it and the failures look like anything but a full disk:
+#
+#   FS-267-HDS-010-SDS-010-SMS-010: jq: error: writing output failed:
+#     No space left on device
+#   FS-720-HDS-010-SDS-020-SMS-020: exit 1 after 1137s   (swap-thrashed)
+#
+# and one kill of the sweep left /tmp so full that the kernel reclaimed it.
+#
+# So the suite's scratch directory is chosen by PREFERENCE, not by luck: a
+# caller's TMPDIR wins (CI sets one), then a disk-backed directory under the
+# repository's own tree, and only then the platform default. Whatever is chosen
+# is exported, so `mktemp -d` in a case inherits it.
+#
+# A CALLER NAMED A DIRECTORY THAT DOES NOT EXIST YET: MAKE IT.
+#
+# `TMPDIR=/var/tmp/some-run` before the first run is the natural way to point a
+# sweep at a disk-backed directory, and the previous test demanded it already
+# exist. It did not, so the in-repo fallback below fired instead -- and staging
+# under the repository is what breaks the many CPM cases that evaluate
+# `path:${repo_root}` with a cached `network-labs` input:
+#
+#   error: path '/home/runner/.../network-labs/.test-scratch/run.XXXX/tmp.YYY.json'
+#     does not exist
+#
+# because a `path:` flake copies the tree while a sibling case is still writing
+# into it. Creating the named directory keeps the caller in control and keeps
+# the repository clean.
+if [[ -n "${TMPDIR:-}" && ! -d "${TMPDIR}" ]]; then
+  mkdir -p "${TMPDIR}" 2>/dev/null || TMPDIR=""
+fi
+suite_tmpdir=""
+if [[ -z "${TMPDIR:-}" || ! -d "${TMPDIR:-}" ]]; then
+  scratch_root="${repo_root}/.test-scratch"
+  if mkdir -p "${scratch_root}" 2>/dev/null && [[ -w "${scratch_root}" ]]; then
+    TMPDIR="$(mktemp -d "${scratch_root}/run.XXXXXXXX")"
+    export TMPDIR
+    suite_tmpdir="${TMPDIR}"
+  fi
+fi
+
 tmp_dir="$(mktemp -d)"
-trap 'rm -rf "${tmp_dir}"' EXIT
+trap 'rm -rf "${tmp_dir}" ${suite_tmpdir:+"${suite_tmpdir}"}' EXIT
 
 declare -A pid_to_name=()
 declare -A pid_to_log=()
@@ -196,7 +263,30 @@ for test_file in "${test_files[@]}"; do
   log_file="${tmp_dir}/${name//\//__}.log"
   printf 'START %s\n' "${name}"
 
-  ${setsid_bin:+"${setsid_bin}"} timeout "${test_timeout_seconds}" bash -c '
+  # A TMPDIR PER CASE, NOT ONE PER SWEEP.
+  #
+  # The sweep exports a TMPDIR so a case's `mktemp -d` lands on disk, but the
+  # cases run CONCURRENTLY and several stage fixed file names in it --
+  # `nixos-cpm.json.missing-fabric-link.json` and friends. Two cases sharing one
+  # TMPDIR therefore raced, and the loser reported the winner's cleanup as its
+  # own missing input:
+  #
+  #   error: path '//home/.../.test-scratch/run.x/tmp.mJp8qPSJZO/
+  #     nixos-cpm.json.missing-fabric-link.json' does not exist
+  #   FAIL FS-060-HDS-010-SDS-010-SMS-010: internal case exited 1 without a
+  #     PASS/FAIL line
+  #
+  # Both cases pass alone; only the collision fails, which is the signature of a
+  # shared scratch directory. Each case now gets its own.
+  case_tmpdir=""
+  if [[ -n "${TMPDIR:-}" ]]; then
+    case_tmpdir="${TMPDIR}/case.$(printf '%s' "${name}" | tr -c 'A-Za-z0-9._-' '_')"
+    mkdir -p "${case_tmpdir}"
+  fi
+
+  # `env`, because `setsid` takes a COMMAND and would try to execute
+  # `TMPDIR=<path>` as one ("setsid: failed to execute TMPDIR=...: No such file").
+  ${setsid_bin:+"${setsid_bin}"} env TMPDIR="${case_tmpdir:-${TMPDIR:-}}" timeout "${test_timeout_seconds}" bash -c '
     _common="$1"
     _test="$2"
     _trace="$(basename "${_test}" .sh)"

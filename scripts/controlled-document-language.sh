@@ -99,7 +99,20 @@ scan_files() {
       {
         lowered = tolower($0)
         for (i = 1; i <= count; i++) {
-          pattern = "(^|[^[:alnum:]_])" tokens[i] "([^[:alnum:]_]|$)"
+          # A HYPHEN IS NOT A WORD BOUNDARY FOR THIS RULE.
+          #
+          # The boundary class used to be [^[:alnum:]_], which makes "-" end a
+          # word -- so the Dutch article "de" matched inside ordinary English
+          # hyphenated compounds:
+          #
+          #   "relying on the renderer to de-duplicate."
+          #   "- De-duplication removes a distinct destination, ..."
+          #
+          # and the positive-path scan of a correct English corpus reported
+          # DOC_NON_ENGLISH_NORMATIVE for "de-duplicate" (measured on
+          # network-codex-agent/GAMP/SMS/FS-315-HDS-010-SDS-010-SMS-050.md).
+          # A Dutch article never takes a hyphen, so "-" belongs to the word.
+          pattern = "(^|[^[:alnum:]_-])" tokens[i] "([^[:alnum:]_-]|$)"
           if (lowered ~ pattern) {
             print FILENAME "\t" FNR "\t" rules[i]
           }
