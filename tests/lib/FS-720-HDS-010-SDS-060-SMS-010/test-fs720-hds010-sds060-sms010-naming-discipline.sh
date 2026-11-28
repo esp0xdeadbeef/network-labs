@@ -28,6 +28,7 @@ find "${repo_root}" -type f \
   -not -path "*/tests/*" \
   -not -path "*/scripts/*" \
   -not -path "*/.git/*" \
+  -not -path "*/.test-scratch/*" \
   -not -name "*.md" \
   \( -iname '*hat*' -o -iname '*sat*' -o -iname '*sit*' -o -iname '*smt*' \) 2>/dev/null | while read -r f; do
   base="$(basename "$f")"
@@ -145,6 +146,7 @@ find "${repo_root}" -type f \
   -not -path "*/tests/*" \
   -not -path "*/scripts/*" \
   -not -path "*/.git/*" \
+  -not -path "*/.test-scratch/*" \
   -not -name "*.md" \
   \( -iname '*hat*' -o -iname '*sat*' -o -iname '*sit*' -o -iname '*smt*' \) 2>/dev/null | while read -r f; do
   base="$(basename "$f")"

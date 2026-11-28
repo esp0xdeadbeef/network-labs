@@ -147,7 +147,12 @@ in
     \"row DNS traffic type must be IPv4 UDP/TCP 53 only\"
   && require (ipv4Traffic.match == [ { family = \"ipv4\"; proto = \"any\"; } ])
     \"row traffic type must be IPv4-only\"
-  && require (site.ownership.prefixes == [ { kind = \"tenant\"; name = \"client\"; ipv4 = \"10.38.120.0/24\"; ipv6 = \"fd42:380:120::/64\"; } ])
+  && require (builtins.length site.ownership.prefixes == 1
+    && (let prefix = builtins.head site.ownership.prefixes;
+        in prefix.kind == \"tenant\"
+           && prefix.name == \"client\"
+           && prefix.ipv4 == \"10.38.120.0/24\"
+           && prefix.ipv6 == \"fd42:380:120::/64\"))
     \"row must use lab-only client tenant prefixes, not the prod LAN CIDR\"
   && require ((builtins.attrNames site.topology.nodes) == expectedTargets)
     \"row topology nodes must match the prod-like five-node chain\"

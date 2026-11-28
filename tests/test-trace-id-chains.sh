@@ -58,7 +58,8 @@ scan_root="${TRACE_ID_SCAN_ROOT:-${repo_root}}"
 mapfile -t files < <(
   find "${scan_root}" -type f \
     \( -name '*.nix' -o -name '*.md' -o -name '*.sh' -o -name '*.ts' -o -name '*.py' -o -name '*.yml' \) \
-    -not -path '*/.git/*' 2>/dev/null | LC_ALL=C sort
+    -not -path '*/.git/*' \
+    -not -path '*/.test-scratch/*' 2>/dev/null | LC_ALL=C sort
 )
 
 if ((${#files[@]} == 0)); then

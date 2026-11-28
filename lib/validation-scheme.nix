@@ -1821,18 +1821,46 @@ let
       validation = schema.validateBundle identified;
     };
 
+  # A SEEDED NEGATIVE MUST REACH THE CONSUMER IT IS AIMED AT.
+  #
+  # The DNS cases below (OC-DNS-N2..N6) inject into the recursive binding and
+  # expect the renderer to reject it. That mutation used to touch only
+  # `network.data.data` -- the raw model -- while network-renderer-openconfig
+  # reads the bundle's `canonical.canonicalSites.byEnterprise`; the row
+  # FS-310-HDS-040-SDS-010-SMS-100 forbids the renderer reading the raw model.
+  # The two are separate projections of the same artifact, so the injected
+  # value never arrived and every one of those cases was ACCEPTED, exit 0, no
+  # diagnostic -- measured: OC-DNS-N2..N6 all accepted=true. A seeded negative
+  # that is silently satisfied proves nothing about the renderer.
+  #
+  # So the mutation is applied to both projections. `canonical.set` is where the
+  # realization model keeps the canonical collections, and
+  # `canonical.canonicalSites.byEnterprise.<enterprise>.<site>` mirrors
+  # `network.data.data.<enterprise>.<site>`.
   mutateFs540Site =
     mutation:
     let
       networkData = fs540Bundle.network.data.data;
       enterpriseData = networkData.${fs540Enterprise};
       siteData = enterpriseData.${fs540SourceTraceId};
+      canonicalSites = fs540Bundle.canonical.canonicalSites;
+      canonicalEnterprise = (canonicalSites.byEnterprise or { }).${fs540Enterprise} or { };
+      canonicalSiteData = canonicalEnterprise.${fs540SourceTraceId} or { };
       mutated = fs540Bundle // {
         network = fs540Bundle.network // {
           data = fs540Bundle.network.data // {
             data = networkData // {
               ${fs540Enterprise} = enterpriseData // {
                 ${fs540SourceTraceId} = mutation siteData;
+              };
+            };
+          };
+        };
+        canonical = fs540Bundle.canonical // {
+          canonicalSites = canonicalSites // {
+            byEnterprise = (canonicalSites.byEnterprise or { }) // {
+              ${fs540Enterprise} = canonicalEnterprise // {
+                ${fs540SourceTraceId} = mutation canonicalSiteData;
               };
             };
           };
