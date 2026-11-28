@@ -64,8 +64,17 @@
     network-renderer-containerlab-linux-backend.url = "github:esp0xdeadbeef/network-renderer-containerlab-linux-backend";
     network-renderer-containerlab-linux-backend.inputs.nixpkgs.follows = "nixpkgs";
     network-renderer-containerlab-linux-backend.inputs.network-realization-model.follows = "network-realization-model";
-    network-renderer-containerlab-linux-backend.inputs.network-compiler.follows = "network-compiler";
-    network-renderer-containerlab-linux-backend.inputs.network-forwarding-model.follows = "network-forwarding-model";
+    # NO overrides for inputs this flake does not declare. The renderer dropped
+    # `network-compiler` and `network-forwarding-model` (it reaches both through
+    # the control-plane model now), and the leftover overrides made every
+    # evaluation print:
+    #
+    #   warning: input 'network-renderer-containerlab-linux-backend' has an
+    #     override for a non-existent input 'network-compiler'
+    #
+    # A `follows` that names nothing is dead weight: it cannot unify a node it
+    # does not point at, so it silently stopped doing its job while looking like
+    # it still did.
     network-renderer-containerlab-linux-backend.inputs.network-control-plane-model.follows = "network-control-plane-model";
     network-renderer-containerlab-linux-backend.inputs.network-labs.follows = "";
     network-renderer-containerlab-linux-backend.inputs.network-labs.inputs.nixpkgs.follows = "nixpkgs";
