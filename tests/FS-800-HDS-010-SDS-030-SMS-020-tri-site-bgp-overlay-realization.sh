@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# GAMP-ID: FS-800-HDS-010-SDS-030-SMS-020
 set -euo pipefail
 # LAB-SMT-ID: LAB-SMT-022
 # LAB-SMT-SCOPE: examples-only; see tests/SMT.md
