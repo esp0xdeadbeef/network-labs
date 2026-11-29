@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# GAMP-ID: FS-166-HDS-010-SDS-010-SMS-030
 # GAMP-SCOPE: SIT-to-SMS catalog derivation; not runtime evidence
 set -euo pipefail
 
