@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# GAMP-ID: RTM-GUARD-LABS-OVERLAY-UNDERLAY-SERVICE-REACHABILITY-EXAMPLES-001
 set -euo pipefail
 # LAB-SMT-ID: LAB-SMT-002
 # LAB-SMT-SCOPE: examples-only; see tests/SMT.md

@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# GAMP-ID: RTM-GUARD-LABS-FS-030-HDS-010-SDS-030-SMS-010-CLAB-NAT-UPLINK-EXAMPLES-001
 set -euo pipefail
 # LAB-SMT-ID: LAB-SMT-021
 # LAB-SMT-SCOPE: examples-only; see tests/SMT.md

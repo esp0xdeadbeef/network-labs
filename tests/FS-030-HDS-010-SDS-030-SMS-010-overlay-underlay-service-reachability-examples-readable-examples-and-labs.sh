@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# GAMP-ID: RTM-GUARD-LABS-FS-030-HDS-010-SDS-030-SMS-010-OVERLAY-UNDERLAY-SERVICE-REACHABILITY-EXAMPLES-READABLE-EXAMPLES-AND-LABS-001
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

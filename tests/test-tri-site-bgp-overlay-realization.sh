@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# GAMP-ID: RTM-GUARD-LABS-TRI-SITE-BGP-OVERLAY-REALIZATION-001
 set -euo pipefail
 # LAB-SMT-ID: LAB-SMT-022
 # LAB-SMT-SCOPE: examples-only; see tests/SMT.md

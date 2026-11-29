@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# GAMP-ID: RTM-GUARD-LABS-FS-800-HDS-010-SDS-030-SMS-020-CHECK-OBSOLETE-FIXTURES-001
 # Report fixtures that encode a SUPERSEDED contract. Warns; never fails.
 #
 # The owning layer is network-labs: the fixtures are its examples, and when it retires or
