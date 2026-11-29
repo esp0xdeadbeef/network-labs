@@ -1,1 +1,1 @@
-../shared/test-fs760-hds030-sds010-sms010-receiver-payload-reverse-surfaces.sh
+../shared/FS-760-HDS-030-SDS-010-SMS-010.sh

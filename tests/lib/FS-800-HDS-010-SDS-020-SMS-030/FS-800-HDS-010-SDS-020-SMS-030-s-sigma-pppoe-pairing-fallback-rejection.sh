@@ -1,0 +1,1 @@
+../shared/FS-800-HDS-010-SDS-020-SMS-030-s-sigma-pppoe-pairing-fallback-rejection.sh

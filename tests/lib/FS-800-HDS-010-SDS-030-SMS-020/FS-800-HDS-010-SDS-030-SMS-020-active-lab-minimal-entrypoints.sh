@@ -1,0 +1,1 @@
+../shared/FS-705-HDS-010-SDS-010-SMS-020-active-lab-minimal-entrypoints.sh

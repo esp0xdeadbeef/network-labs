@@ -1,1 +1,1 @@
-../shared/test-fs760-hds020-sds010-sms010-receiver-discovery-surface.sh
+../shared/FS-760-HDS-020-SDS-010-SMS-010.sh

@@ -1,0 +1,1 @@
+../shared/FS-770-HDS-010-SDS-030-SMS-020-active-lab-mini-smt-intent-source-selection.sh
