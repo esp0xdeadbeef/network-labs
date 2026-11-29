@@ -105,7 +105,7 @@ for substrate in nixos clab; do
           | .forwardingIntent.rules[]] as $policyRules
       | ([$targets | to_entries[]] | length) == 6
       # The selector must not decide the relation: every accept carrying the
-      # relation id is either a policy-point handoff or the FS-540-SMS-020
+      # relation id is either a policy-point handoff or the FS-540-HDS-010-SDS-010-SMS-020
       # requester-lane companion on the requester policy interface. No rule
       # may carry it from the access source straight to the destination access.
       and ([$selectorRules[] | select(.relationId == $relation)] | length) == 5

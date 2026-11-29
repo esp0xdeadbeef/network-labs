@@ -65,7 +65,7 @@
             # WireGuard provider overlay. FS-470-HDS-010-SDS-010-SMS-090 asserts
             # that each WireGuard overlay's tunnel MTU is derived from the overlay
             # declaration and bound onto the matching access advertisements, and it
-            # reads `providerContract.profile.generatedPeer.mtu`. FS-460-SMS-070
+            # reads `providerContract.profile.generatedPeer.mtu`. FS-460-HDS-010-SDS-010-SMS-070
             # additionally traces the contract's ports and MTU to the declaration
             # and requires a target-only secret path to be a reference.
             "wg-egress" = {

@@ -224,7 +224,7 @@ jq -e '
   .raw as $r
   | ($r.secretDeclarations | map(select(.id != "sat-secret-wireguard-host128-private-key"))) as $mutated_decls
   | ([$r.sourceBindings[] | select(.declarationId == "sat-secret-wireguard-host128-private-key")] | length) > 0
-' "${tmp_json}" >/dev/null || fail "FS-810-SMS-010 SN1: MISSING_SECRET_DECLARATION — no source binding found referencing removed WG declaration sat-secret-wireguard-host128-private-key"
+' "${tmp_json}" >/dev/null || fail "FS-810-HDS-010-SDS-010-SMS-010 SN1: MISSING_SECRET_DECLARATION — no source binding found referencing removed WG declaration sat-secret-wireguard-host128-private-key"
 
 # --- FS-820-HDS-010-SDS-010-SMS-020 SN1 recovery: valid source class accepted ---
 # The main pipeline proves: (a) oneshot path mutation → valid_inventory fails, (b) baseline valid_inventory passes.
@@ -235,7 +235,7 @@ jq -e '
   (.raw.secretSources[0].sourceClass) as $sc
   | (allowed | index("/etc/s-router/secrets/wg-key-gen.sh") == null)
   and (allowed | index($sc) != null)
-' "${tmp_json}" >/dev/null || fail "FS-820-SMS-020 SN1: recovery - oneshot path excluded from allowed_source_classes, valid class included"
+' "${tmp_json}" >/dev/null || fail "FS-820-HDS-010-SDS-010-SMS-020 SN1: recovery - oneshot path excluded from allowed_source_classes, valid class included"
 
 # --- FS-810-HDS-010-SDS-010-SMS-010 SN2 targeted diagnostic: DUPLICATE_SECRET_DECLARATION ---
 # Prove that duplicating the PPPoE clab declaration produces two records with the same composite key
@@ -249,7 +249,7 @@ jq -e '
   # The duplicate mutation in the main pipeline adds a second record with the same composite key.
   # This check proves the original PPPoE declaration exists (length >= 1).
   # The main pipeline already proves that adding a duplicate causes valid_inventory failure.
-' "${tmp_json}" >/dev/null || fail "FS-810-SMS-010 SN2: DUPLICATE_SECRET_DECLARATION — PPPoE clab declaration sat-secret-pppoe-clab-password not found or composite key missing"
+' "${tmp_json}" >/dev/null || fail "FS-810-HDS-010-SDS-010-SMS-010 SN2: DUPLICATE_SECRET_DECLARATION — PPPoE clab declaration sat-secret-pppoe-clab-password not found or composite key missing"
 
 # --- FS-820-HDS-010-SDS-010-SMS-010 SN1 targeted diagnostic: dual source class ---
 # Prove that the baseline valid inventory has exactly one binding per declaration (no ambiguity).
@@ -258,7 +258,7 @@ jq -e '
   .raw as $r
   | ([$r.sourceBindings[] | select(.declarationId == "sat-secret-wireguard-host128-private-key")] | length) == 1
   and ([$r.secretSources[] | select(.declarationId == "sat-secret-wireguard-host128-private-key")] | length) == 1
-' "${tmp_json}" >/dev/null || fail "FS-820-SMS-010 SN1: baseline verification - WG key declaration must have exactly one source and one binding (single-source accepted)"
+' "${tmp_json}" >/dev/null || fail "FS-820-HDS-010-SDS-010-SMS-010 SN1: baseline verification - WG key declaration must have exactly one source and one binding (single-source accepted)"
 
 # --- FS-820-HDS-010-SDS-010-SMS-010 SN1 recovery: single-source binding accepted ---
 # The main pipeline proves baseline valid_inventory passes with one source per declaration.
@@ -269,7 +269,7 @@ jq -e '
   | ($r.sourceBindings[] | select(.declarationId == "sat-secret-wireguard-host128-private-key")) as $bind
   | $bind.sourceId == $src.id
   and $bind.sourceClass == $src.sourceClass
-' "${tmp_json}" >/dev/null || fail "FS-820-SMS-010 SN1: recovery - WG key single-source binding integrity check failed"
+' "${tmp_json}" >/dev/null || fail "FS-820-HDS-010-SDS-010-SMS-010 SN1: recovery - WG key single-source binding integrity check failed"
 
 # --- FS-810-HDS-010-SDS-010-SMS-020 SN1 targeted diagnostic: missing site field ---
 # Baseline: prove sat-secret-pppoe-nixos-username has a valid site field.
@@ -281,7 +281,7 @@ jq -e '
   | ($decl.site | type == "string" and length > 0)
   and (($r | .secretDeclarations |= map(if .id == "sat-secret-pppoe-nixos-username" then del(.site) else . end))
         | .secretDeclarations[] | select(.id == "sat-secret-pppoe-nixos-username") | has("site") | not)
-' "${tmp_json}" >/dev/null || fail "FS-810-SMS-020 SN1: missing site — baseline has valid site for sat-secret-pppoe-nixos-username, mutation removes site field"
+' "${tmp_json}" >/dev/null || fail "FS-810-HDS-010-SDS-010-SMS-020 SN1: missing site — baseline has valid site for sat-secret-pppoe-nixos-username, mutation removes site field"
 
 # --- FS-810-HDS-010-SDS-010-SMS-030 SN1 targeted diagnostic: plaintextSecretExposure ---
 # Baseline: prove sat-secret-wireguard-host128-psk has no psk field (reference-only material).
@@ -295,7 +295,7 @@ jq -e '
   and ($decl.material == "reference-only")
   and (($r.secretDeclarations | map(if .id == "sat-secret-wireguard-host128-psk" then .psk = "super-secret-key-12345" else . end))[]
         | select(.id == "sat-secret-wireguard-host128-psk") | has("psk"))
-' "${tmp_json}" >/dev/null || fail "FS-810-SMS-030 SN1: plaintextSecretExposure — baseline has no psk (reference-only), psk injection detected via has_forbidden_key"
+' "${tmp_json}" >/dev/null || fail "FS-810-HDS-010-SDS-010-SMS-030 SN1: plaintextSecretExposure — baseline has no psk (reference-only), psk injection detected via has_forbidden_key"
 
 # --- FS-810-HDS-010-SDS-010-SMS-020 SN2 targeted diagnostic: missing lifecycle on mandatory ---
 # Baseline: prove sat-secret-pppoe-nixos-username is mandatory AND has lifecycle.
@@ -308,7 +308,7 @@ jq -e '
   and ($decl.lifecycle | type == "string" and length > 0)
   and (($r | .secretDeclarations |= map(if .id == "sat-secret-pppoe-nixos-username" then del(.lifecycle) else . end))
         | .secretDeclarations[] | select(.id == "sat-secret-pppoe-nixos-username") | has("lifecycle") | not)
-' "${tmp_json}" >/dev/null || fail "FS-810-SMS-020 SN2: missing lifecycle — sat-secret-pppoe-nixos-username is mandatory, baseline has lifecycle, mutation removes lifecycle field"
+' "${tmp_json}" >/dev/null || fail "FS-810-HDS-010-SDS-010-SMS-020 SN2: missing lifecycle — sat-secret-pppoe-nixos-username is mandatory, baseline has lifecycle, mutation removes lifecycle field"
 
 # --- FS-810-HDS-010-SDS-010-SMS-030 SN2 targeted diagnostic: metadata.allowRoute policy ---
 # Prove: (a) baseline declaration has no metadata, (b) injection creates allowRoute with correct fields.
@@ -316,19 +316,19 @@ jq -e '
   .raw as $r
   | ($r.secretDeclarations[] | select(.id == "sat-secret-pppoe-nixos-username")) as $decl
   | ($decl | has("metadata") | not)
-' "${tmp_json}" >/dev/null || fail "FS-810-SMS-030 SN2: baseline check — sat-secret-pppoe-nixos-username must have no metadata field"
+' "${tmp_json}" >/dev/null || fail "FS-810-HDS-010-SDS-010-SMS-030 SN2: baseline check — sat-secret-pppoe-nixos-username must have no metadata field"
 
 jq -e '
   .raw as $r
   | ($r.secretDeclarations | map(if .id == "sat-secret-pppoe-nixos-username" then .metadata.allowRoute = { destination: "10.99.99.0/24", interface: "eth0" } else . end)) as $mutated
   | ($mutated | map(select(.id == "sat-secret-pppoe-nixos-username")))[0].metadata.allowRoute.destination == "10.99.99.0/24"
-' "${tmp_json}" >/dev/null || fail "FS-810-SMS-030 SN2: injection check — mutation creates allowRoute with destination 10.99.99.0/24"
+' "${tmp_json}" >/dev/null || fail "FS-810-HDS-010-SDS-010-SMS-030 SN2: injection check — mutation creates allowRoute with destination 10.99.99.0/24"
 
 jq -e '
   .raw as $r
   | ($r.secretDeclarations | map(if .id == "sat-secret-pppoe-nixos-username" then .metadata.allowRoute = { destination: "10.99.99.0/24", interface: "eth0" } else . end)) as $mutated
   | ($mutated | map(select(.id == "sat-secret-pppoe-nixos-username")))[0].metadata.allowRoute.interface == "eth0"
-' "${tmp_json}" >/dev/null || fail "FS-810-SMS-030 SN2: injection check — mutation creates allowRoute with interface eth0"
+' "${tmp_json}" >/dev/null || fail "FS-810-HDS-010-SDS-010-SMS-030 SN2: injection check — mutation creates allowRoute with interface eth0"
 
 # --- FS-810-HDS-010-SDS-010-SMS-010 SN3 targeted diagnostic: UNSUPPORTED_CREDENTIAL_CLASS ---
 # Baseline: prove sat-secret-pppoe-nixos-username uses a recognized credential class.
@@ -343,7 +343,7 @@ jq -e '
   | ($decl.credentialClass | type == "string" and length > 0)
   and (allowed | index($decl.credentialClass) != null)
   and (allowed | index("unsupported-legacy-token") == null)
-' "${tmp_json}" >/dev/null || fail "FS-810-SMS-010 SN3: baseline — recognized credential class accepted, unsupported-legacy-token excluded from allowed enumeration"
+' "${tmp_json}" >/dev/null || fail "FS-810-HDS-010-SDS-010-SMS-010 SN3: baseline — recognized credential class accepted, unsupported-legacy-token excluded from allowed enumeration"
 
 # Prove active rejection: injecting unsupported-legacy-token produces the mutation and class is excluded.
 jq -e '
@@ -353,6 +353,6 @@ jq -e '
   | ($mutated.secretDeclarations[] | select(.id == "sat-secret-pppoe-nixos-username")) as $m
   | ($m.credentialClass == "unsupported-legacy-token")
   and ((allowed | index($m.credentialClass)) == null)
-' "${tmp_json}" >/dev/null || fail "FS-810-SMS-010 SN3: UNSUPPORTED_CREDENTIAL_CLASS — injecting unsupported-legacy-token creates declaration with credential class excluded from allowed enumeration"
+' "${tmp_json}" >/dev/null || fail "FS-810-HDS-010-SDS-010-SMS-010 SN3: UNSUPPORTED_CREDENTIAL_CLASS — injecting unsupported-legacy-token creates declaration with credential class excluded from allowed enumeration"
 
 echo "PASS fs810-fs820-secret-source-records"

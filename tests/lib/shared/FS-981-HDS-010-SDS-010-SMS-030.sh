@@ -167,7 +167,7 @@ for repository in "${workspace_root}"/network-*; do
     if [[ "${resolved_dispatcher}" == "${cross_repo_dispatcher}" ]]; then
       # A cross-repo entrypoint delegates to the canonical repository, which
       # owns the case; demanding a repository-owned case here would contradict
-      # the dispatcher this branch just allowed (FS-705-SMS-050).
+      # the dispatcher this branch just allowed (FS-705-HDS-010-SDS-010-SMS-050).
       :
     elif [[ "${repository}" == "${repo_root}" ]]; then
       trace_has_construction_case "${entrypoint_trace}" \
