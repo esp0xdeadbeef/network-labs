@@ -110,7 +110,7 @@ scan_files() {
           #
           # and the positive-path scan of a correct English corpus reported
           # DOC_NON_ENGLISH_NORMATIVE for "de-duplicate" (measured on
-          # network-codex-agent/GAMP/SMS/FS-315-HDS-010-SDS-010-SMS-050.md).
+          # an internal GAMP/SMS/FS-315-HDS-010-SDS-010-SMS-050.md).
           # A Dutch article never takes a hyphen, so "-" belongs to the word.
           pattern = "(^|[^[:alnum:]_-])" tokens[i] "([^[:alnum:]_-]|$)"
           if (lowered ~ pattern) {
