@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# GAMP-ID: FS-800-HDS-030-SDS-020-SMS-010
 # GAMP-SCOPE: focused live SIT probe for active-lab PPPoE runtime; not a HAT runner
 set -euo pipefail
 

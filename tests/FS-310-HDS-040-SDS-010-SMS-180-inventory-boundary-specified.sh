@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# GAMP-ID: FS-310-HDS-040-SDS-010-SMS-180
 # GAMP-SCOPE: specification-coverage test; the inventory/intent content boundary has an owner
 #
 # A TEST CANNOT ASSERT A BOUNDARY THAT NOBODY HAS SPECIFIED.
