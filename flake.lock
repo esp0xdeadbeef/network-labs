@@ -78,11 +78,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795970570,
-        "narHash": "sha256-OalwEO4snMv4FU/d6FsYHrFjwpS7QFSggrko2xN5R8c=",
+        "lastModified": 1795990095,
+        "narHash": "sha256-OkwLYC3hmtZbRJVzdY2yC5PNIIvD8xpTBaX38UoSLVI=",
         "owner": "esp0xdeadbeef",
         "repo": "network-forwarding-model",
-        "rev": "df52fd215ce3bdd2d138511465410a506d68ea42",
+        "rev": "6b88efe09ccd3e7531221c90d8e1bc49de07e73f",
         "type": "github"
       },
       "original": {
