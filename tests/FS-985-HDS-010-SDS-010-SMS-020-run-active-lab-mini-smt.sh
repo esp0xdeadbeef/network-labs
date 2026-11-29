@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# GAMP-ID: FS-985-HDS-010-SDS-010-SMS-020
 set -euo pipefail
 
 # Resolve this repository from the script's own location. `SMS_TEST_REPO_ROOT`

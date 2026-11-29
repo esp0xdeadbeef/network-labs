@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# GAMP-ID: FS-180-HDS-010-SDS-010-SMS-010
 # Report fixtures that encode a SUPERSEDED contract. Warns; never fails.
 #
 # The owning layer is network-labs: the fixtures are its examples, and when it retires or
