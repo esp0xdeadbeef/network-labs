@@ -1,1 +1,1 @@
-lib/FS-310-HDS-010-SDS-010-SMS-030-run-construction-sms.sh
+lib/run-construction-sms.sh
