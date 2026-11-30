@@ -2,7 +2,7 @@
 # GAMP-ID: RTM-GUARD-LABS-FS-267-HDS-010-SDS-010-SMS-010-GAMP-ROW-DIRECTORY-LAYOUT-001
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="${SMS_TEST_REPO_ROOT:-$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel 2>/dev/null || cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 manifest_file="${repo_root}/GAMP/SMT/mini-smt/tests.nix"
 
 fail() {

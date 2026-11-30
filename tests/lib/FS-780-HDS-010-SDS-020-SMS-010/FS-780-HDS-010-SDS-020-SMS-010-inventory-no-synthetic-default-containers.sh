@@ -2,7 +2,7 @@
 # GAMP-ID: RTM-GUARD-LABS-FS-780-HDS-010-SDS-020-SMS-010-INVENTORY-NO-SYNTHETIC-DEFAULT-CONTAINERS-001
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="${SMS_TEST_REPO_ROOT:-$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel 2>/dev/null || cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 
 mapfile -t hits < <(
   find "${repo_root}/examples" "${repo_root}/labs" \

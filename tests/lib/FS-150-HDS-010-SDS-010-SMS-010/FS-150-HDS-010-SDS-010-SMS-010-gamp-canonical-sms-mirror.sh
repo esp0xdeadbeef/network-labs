@@ -2,7 +2,7 @@
 # GAMP-ID: RTM-GUARD-LABS-FS-150-HDS-010-SDS-010-SMS-010-GAMP-CANONICAL-SMS-MIRROR-001
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="${SMS_TEST_REPO_ROOT:-$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel 2>/dev/null || cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 canonical_sms_dir="${CANONICAL_SMS_DIR:-${NETWORK_WORKSPACE_ROOT:-$(cd "${repo_root}/.." && pwd)}/GAMP/SMS}"
 forbidden_renderer_prefix="R""D""R-"
 forbidden_renderer_token="R""D""R"

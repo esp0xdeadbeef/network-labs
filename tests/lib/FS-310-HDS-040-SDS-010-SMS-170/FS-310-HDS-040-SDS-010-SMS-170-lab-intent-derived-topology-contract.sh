@@ -2,7 +2,7 @@
 # GAMP-ID: FS-310-HDS-040-SDS-010-SMS-170
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="${SMS_TEST_REPO_ROOT:-$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel 2>/dev/null || cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 labs_dir="${repo_root}/labs"
 
 if [[ ! -d "${labs_dir}" ]]; then

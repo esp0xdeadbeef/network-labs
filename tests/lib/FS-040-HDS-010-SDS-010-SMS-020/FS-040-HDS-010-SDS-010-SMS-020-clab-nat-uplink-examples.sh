@@ -4,7 +4,7 @@ set -euo pipefail
 # LAB-SMT-ID: LAB-SMT-021
 # LAB-SMT-SCOPE: examples-only; see tests/SMT.md
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="${SMS_TEST_REPO_ROOT:-$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel 2>/dev/null || cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 
 python3 - "${repo_root}" <<'PY'
 import re

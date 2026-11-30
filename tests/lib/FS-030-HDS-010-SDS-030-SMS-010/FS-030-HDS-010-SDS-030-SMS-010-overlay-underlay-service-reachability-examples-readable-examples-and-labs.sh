@@ -2,7 +2,7 @@
 # GAMP-ID: RTM-GUARD-LABS-FS-030-HDS-010-SDS-030-SMS-010-OVERLAY-UNDERLAY-SERVICE-REACHABILITY-EXAMPLES-READABLE-EXAMPLES-AND-LABS-001
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="${SMS_TEST_REPO_ROOT:-$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel 2>/dev/null || cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 hits_file="$(mktemp)"
 trap 'rm -f "${hits_file}"' EXIT
 

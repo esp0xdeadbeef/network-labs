@@ -3,7 +3,7 @@
 # GAMP-SCOPE: SMT/SIT row-local source stub coverage; not HAT/SAT evidence
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="${SMS_TEST_REPO_ROOT:-$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel 2>/dev/null || cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 manifest_file="${repo_root}/GAMP/SMT/mini-smt/tests.nix"
 
 fail() {
