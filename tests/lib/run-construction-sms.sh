@@ -60,6 +60,22 @@ fi
 for candidate in "${candidates[@]}"; do
   printf 'RUN %s: %s\n' "${trace_id}" "${candidate}"
   candidate_repo="$(cd "$(dirname "${candidate}")/.." && pwd)"
+  # The sibling's own test tooling (`flake-archive-offline` and friends) lives in
+  # its `tests/lib/bin` and the cases call it by bare name. The sibling's runner
+  # exports that directory; running the case with a plain `bash` here did not, so
+  # a case that passes under `network-forwarding-model/tests/run-one.sh` died
+  # here with
+  #
+  #   .../FS-180-HDS-010-SDS-010-SMS-010-return-behavior-authority.sh: line 37:
+  #   flake-archive-offline: command not found
+  #
+  # which the dispatcher then reported as the whole row's verdict (exit 127).
+  # A case must see the same tools it sees in its own repository.
+  candidate_tool_path="${candidate_repo}/tests/lib/bin"
+  case ":${PATH}:" in
+    *":${candidate_tool_path}:"*) sibling_path="${PATH}" ;;
+    *) sibling_path="${candidate_tool_path}:${PATH}" ;;
+  esac
   (
     cd "${candidate_repo}"
     # Publish the labs checkout under both names the sibling suites read. A
@@ -77,6 +93,7 @@ for candidate in "${candidates[@]}"; do
     # FS-800-HDS-020-SDS-040-SMS-010 called each other without bound that way.
     # The sibling computes its own root when the variable is absent.
     env -u SMS_TEST_REPO_ROOT \
+      PATH="${sibling_path}" \
       NETWORK_LABS_PATH="${workspace_root}/network-labs" \
       NETWORK_LABS_ROOT="${workspace_root}/network-labs" \
       NETWORK_REPO_DIRECT_TEST_OK=1 \
