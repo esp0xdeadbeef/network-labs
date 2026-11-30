@@ -2,7 +2,7 @@
 # GAMP-ID: RTM-GUARD-LABS-FS-460-HDS-010-SDS-010-SMS-020-LAB-SIGMA-NEBULA-UNDERLAY-ACCESS-001
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "$0")/.." && pwd)"
+repo_root="${SMS_TEST_REPO_ROOT:-$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel 2>/dev/null || cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 
 if [[ "${NETWORK_REPO_DIRECT_TEST_OK:-0}" != "1" && "${NETWORK_REPO_SWEEP:-0}" != "1" ]]; then
   echo "WARN: direct repo tests are partial; set NETWORK_REPO_DIRECT_TEST_OK=1 for intentional focused runs." >&2
