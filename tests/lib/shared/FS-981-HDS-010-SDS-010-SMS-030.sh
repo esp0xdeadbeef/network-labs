@@ -140,7 +140,25 @@ mapfile -t noncanonical < <(
   || fail "noncanonical SMS entrypoints remain: ${noncanonical[*]}"
 
 mapfile -t misplaced_live_cases < <(
-  find "${repo_root}/tests/lib" \( -type f -o -type l \) -name '*live*.sh' -print \
+  # A case is a live probe when it says so in its own header, which is the same
+  # declaration `scripts/lib/discover-tests.sh` uses. Matching the substring
+  # `live` in the FILE NAME does not work: it flags construction cases whose
+  # subject merely has the word in its slug -- `overlay-pools-live-in-intent`,
+  # `runtime-routed-prefixes-live-in-intent` and `fs800-live-pppoe-session-common`
+  # are all static checks that read modeled intent and pass on a bare runner, and
+  # the rule exists to keep probes that need a lab out of construction discovery.
+  # Those three were reported as "live SMS implementations" and blocked this row
+  # for no defect of their own.
+  while IFS= read -r -d '' candidate; do
+    # Declared a live probe, as opposed to a construction case whose GAMP-SCOPE
+    # says it is "not live evidence". Matching the bare word `live` catches both
+    # halves of that sentence, so the match is on the positive declarations the
+    # tree actually uses: "live probe" / "LIVE probe" (e.g. "focused live SIT
+    # probe for active-lab PPPoE runtime").
+    if grep -qiE '^#[[:space:]]*GAMP-SCOPE:.*\blive[[:space:]]+(SIT[[:space:]]+)?probe\b' "${candidate}" 2>/dev/null; then
+      printf '%s\n' "${candidate}"
+    fi
+  done < <(find "${repo_root}/tests/lib" \( -type f -o -type l \) -name '*.sh' -print0) \
     | LC_ALL=C sort
 )
 ((${#misplaced_live_cases[@]} == 0)) \
