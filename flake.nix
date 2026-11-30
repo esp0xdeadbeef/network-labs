@@ -203,6 +203,8 @@
               pkgs.python3
               pkgs.ripgrep
               pkgs.zstd
+              pkgs.sops
+              pkgs.age
             ];
           };
         }
