@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# GAMP-ID: RTM-GUARD-LABS-FS-500-HDS-010-SDS-010-SMS-010-ACTIVE-LAB-MINI-SMT-INTENT-SOURCE-SELECTION-GAMP-ROW-SOURCE-STUBS-001
 # GAMP-SCOPE: SMT/SIT row-local source stub coverage; not HAT/SAT evidence
 set -euo pipefail
 

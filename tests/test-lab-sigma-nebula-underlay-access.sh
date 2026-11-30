@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# GAMP-ID: RTM-GUARD-LABS-LAB-SIGMA-NEBULA-UNDERLAY-ACCESS-001
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# GAMP-ID: RTM-GUARD-LABS-SIT-EVIDENCE-COMMANDS-001
 # GAMP-SCOPE: SIT-to-SMS catalog derivation; not runtime evidence
 set -euo pipefail
 

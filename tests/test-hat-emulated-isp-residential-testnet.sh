@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# GAMP-ID: RTM-GUARD-LABS-HAT-EMULATED-ISP-RESIDENTIAL-TESTNET-001
 set -euo pipefail
 # LAB-HAT-SCOPE: host-substrate-preparation; see HAT/emulated-isp-residential-testnet/README.md
 
