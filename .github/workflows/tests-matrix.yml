@@ -660,6 +660,24 @@ jobs:
           #
           # which meant those repositories ran no tests at all. "No apps" is a fact
           # about the repository, not a cache failure.
+          # THE DEFAULT PACKAGE IS A TEST INPUT TOO.
+          #
+          # A shared case runs `nix build --no-link --print-out-paths "${repo_root}#default"`,
+          # and that system pulls the Kea DHCP closure. The warm step only built apps, so the
+          # offline shard tried to build it from source and died deep in a bash patch drv:
+          #   cannot build '/nix/store/...-kea-3.2.1.drv'  (1 dependency failed)
+          #   chain: bash53-001 -> texinfo/unzip -> xgcc-16.2.0 -> kea-3.2.1
+          # (measured in FS-860-...-020 and again in FS-870-...-020). Warming `#default` here
+          # puts the closure in the exported store so the shard never builds it.
+          if default_drv="$(nix eval --raw --impure "path:${PWD}#default.drvPath" 2>/dev/null)"; then
+            echo "::group::warm ${PWD}#default"
+            nix build --no-link --impure "path:${PWD}#default"
+            printf '%s\n' "${default_drv}" >> "${RUNNER_TEMP}/app-drvs.txt"
+            nix build --no-link --impure --print-out-paths "path:${PWD}#default" \
+              >> "${RUNNER_TEMP}/app-outs.txt"
+            echo "::endgroup::"
+          fi
+
           mapfile -t apps < <(nix eval --json --impure "path:${PWD}#apps.${system}" \
             --apply builtins.attrNames 2>/dev/null | jq -r '.[]?' 2>/dev/null || true)
           if (( ${#apps[@]} == 0 )); then
