@@ -139,9 +139,14 @@
           addressAuthority = "model-allocated-service-prefix";
           trafficType = "dns";
           recursionMode = "iterative";
-          # FS-440/FS-540: when the exit is a forwarding internet gateway, the
-          # core resolver uses the real upstream resolver for public recursion.
-          forwarders = [ "192.168.1.1" ];
+          # No `forwarders` here. This resolver is modeled iterative: it reaches the
+          # controlled hierarchy through its root hints and consults no forwarder.
+          # The public upstream for the forwarding case is modeled on the exit itself
+          # (`validationAuthority.forwardingGateway.upstreamDns` in inventory-common.nix,
+          # FS-440). Declaring it here as well handed an iterative resolver a public
+          # forwarder, which is the seeded negative of FS-540-HDS-010-SDS-010-SMS-045
+          # ("Add a public forwarder to iterative mode; both substrates surface
+          # DNS_RECURSION_MODE_INVALID and no fallback is used").
         }
       ];
       relations = [
