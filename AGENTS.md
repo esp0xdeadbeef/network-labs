@@ -204,3 +204,28 @@ must not expose a `tests/<trace>.sh` entrypoint: the catalog carries the claim
 and its evidence, and FS-981 counts it in a separate bucket instead of
 pretending it is runnable here. A row with a local or public implementation
 must not set the field.
+
+
+## Fix It Upstream On `main` — Do Not Stop At "Blocked"
+
+A lab-source, example, or controlled validation surface that cannot express a
+fact is **never** a resting point. "Leave the row blocked and hand back" and
+"note it blocked and stop" are the failure this rule removes.
+
+- **Fix the owning layer, on `main`, in this lane.** When a lab source or example
+  exposes a missing fact, walk `URS -> FS -> HDS -> SDS -> SMS -> CMC` to the
+  lowest layer that is actually wrong and fix it there — the spec, then the
+  producer/model/schema, then the renderer — on the branch that lands on `main`,
+  then re-run the lab source against it. Do not normalize the example or fixture
+  into a workaround, and do not model it around a missing fact.
+- **A blocked row is an open lane, not a finished one.** Recording the exact
+  missing harness/host/command is required, but a clean `git status` with the gap
+  still open is `COMMIT_BLOCKED`. The upstream fix and the lab change are the same
+  unit of work.
+- **Only genuine, user-owned or hardware blocks stop.** URS/FS changes
+  (`URS_FS_CHANGE_REQUIRED`) and a missing live host/credential are the only
+  acceptable stops. A missing CPM field, schema shape, or SMS predicate is
+  supplier-owned and fixed now on `main`.
+- **Never evade the check to look done.** No fixture hint, no inferred default, no
+  `builtins.fromJSON` payload, no split string, no skipped assertion, no
+  `|| true`. A row that passes because it stopped asserting is still red.
