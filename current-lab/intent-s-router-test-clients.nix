@@ -1,21 +1,26 @@
 let
-  source = import ../GAMP/SMT/FS-540-HDS-010-SDS-010-SMS-045/intent-test-clients.nix;
   inventory = import ./inventory-test-clients.nix;
-  sourceCpm = source.control_plane_model or source;
-  sourceDeployment = sourceCpm.deployment or { };
-  testClientHost = inventory.deploymentHosts.s-router-test-clients;
-  managedDeployment = sourceDeployment // {
-    hosts = (sourceDeployment.hosts or { }) // {
-      s-router-test-clients = testClientHost;
+  testClientHost = (inventory.deploymentHosts or { }).s-router-test-clients or { };
+in
+rec {
+  control_plane_model = {
+    meta = {
+      traceId = "FS-380-HDS-020-SDS-010-SMS-050";
+      source = "network-labs current-lab SMT/SIT client-host no-endpoint source";
+    };
+    deployment.hosts.s-router-test-clients = testClientHost // {
+      bridgeNetworks = testClientHost.bridgeNetworks or { };
+    };
+    render.hosts.s-router-test-clients.deploymentHost = "s-router-test-clients";
+    realization.nodes = { };
+    data.active-lab.test-clients = {
+      enterprise = "active-lab";
+      siteName = "test-clients";
+      runtimeTargets = { };
+      endpointAssignment = { };
     };
   };
-  managedCpm = sourceCpm // {
-    deployment = managedDeployment;
-  };
-in
-source
-// {
-  control_plane_model = managedCpm;
-  deployment = managedDeployment;
-  deploymentHosts = managedDeployment.hosts;
+  deploymentHosts = control_plane_model.deployment.hosts;
+  deployment = control_plane_model.deployment;
+  realization = control_plane_model.realization;
 }
