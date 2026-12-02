@@ -872,7 +872,21 @@ let
         inherit target;
         requestScope = bundle.requestScope;
         categories = {
-          interfaceIdentity = definition.interfaceBindings;
+          # THE BINDING'S FACTS LIVE UNDER THE NAME THE SCHEMA GIVES THEM.
+          #
+          # `interfaceBindings` is keyed by runtime target and then by canonical
+          # interface (`edge-a.edge-a-b.runtimeName`). Published directly under
+          # `interfaceIdentity`, those keys read as facts the schema does not
+          # name, so validation refused the bundle:
+          #
+          #   NR_SCHEMA_SHAPE_INVALID: /categories: unknown category fields
+          #     ["interfaceIdentity.edge-a","interfaceIdentity.edge-b"]
+          #
+          # `assignments` is the fact (schema/default.nix -> categories.
+          # interfaceIdentity.allowed): "canonical interface name to the device
+          # it was realized as". Anything after the fact name is the producer's
+          # own structure, which is exactly what the per-target nesting is.
+          interfaceIdentity.assignments = definition.interfaceBindings;
           # THE MANIFEST CARRIES THE LAB'S EXPECTATIONS; THE BINDING DOES NOT.
           #
           # `deployment.host` and `deployment.targetNames` used to be published
