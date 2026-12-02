@@ -873,10 +873,23 @@ let
         requestScope = bundle.requestScope;
         categories = {
           interfaceIdentity = definition.interfaceBindings;
-          deployment = {
-            host = definition.deploymentHost;
-            targetNames = definition.expectedTargetNames;
-          };
+          # THE MANIFEST CARRIES THE LAB'S EXPECTATIONS; THE BINDING DOES NOT.
+          #
+          # `deployment.host` and `deployment.targetNames` used to be published
+          # here. They are not deployment facts a renderer may act on -- one is
+          # the name of the case and the other is the assertion the scenario
+          # manifest already checks (`expectedTargetNames` vs
+          # `observedTargetNames`). The schema's platform-binding shape is closed
+          # and names neither, so a bundle carrying them failed validation:
+          #
+          #   NR_SCHEMA_SHAPE_INVALID: /categories: unknown category fields
+          #     ["deployment.host","deployment.targetNames"]
+          #
+          # Measured 2026-12-02 in the flake-drift job (run 46949270420), which
+          # evaluates against today's pins; the committed lock predates the
+          # shape check being enforced. Nothing read either field, and the
+          # manifest still states both.
+          deployment = { };
           secretDelivery = definition.secretBindings;
           lifecycle = {
             evidenceContext = "construction";
