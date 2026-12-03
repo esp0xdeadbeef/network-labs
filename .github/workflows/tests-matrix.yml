@@ -1668,7 +1668,18 @@ jobs:
             # FS-530-HDS-010-SDS-010-SMS-010 -- while the job's own audit step reported
             # PASS CACHE-NIXPATH, because the pin was set for the job and then dropped by
             # sudo before the test ever ran.
-            netns="sudo -n env PATH=${PATH} NIX_PATH=${NIX_PATH:-} unshare -n"
+            # THE TOOL DIRECTORY IS NAMED HERE, NOT ONLY THROUGH $GITHUB_ENV.
+            #
+            # `PATH` is baked into this string when the step runs, and the tools the
+            # suites declare are installed into ${RUNNER_TEMP}/suite-tools by an
+            # earlier step that exports them through $GITHUB_ENV. That works today,
+            # but it means the namespace's PATH depends on step ordering -- which is
+            # exactly what broke once (run 46995883878 still reported "missing
+            # required command: sops" after the install step printed
+            # "nixpkgs#sops: sops (1)"). Naming the directory here makes the
+            # namespace carry the suite tools regardless of ordering; the path is
+            # harmless when the directory does not exist.
+            netns="sudo -n env PATH=${RUNNER_TEMP}/suite-tools:${PATH} NIX_PATH=${NIX_PATH:-} unshare -n"
           else
             echo "::error::this host gives no network namespace, so an offline run cannot be verified"
             exit 1
