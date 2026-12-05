@@ -98,6 +98,29 @@ for candidate in "${candidates[@]}"; do
       exit 1
     fi
   fi
+  # THE SAME PRIVATE-LOCK DRIFT IS NOT UNIQUE TO FS-370.
+  #
+  # Every candidate runs `nix` from its own checkout, so it reads that checkout's
+  # private flake.lock. Those private locks lag the lab root lock: FS-540 read
+  # the same CPM 276cd70 and failed with lane 's-router-access-dmz' publishing
+  # tableId 1005 while no modeled canonical route installed that lane's default.
+  # The lab root lock already names the CPM revision carrying the fix. Apply the
+  # lab's selected CPM to every other candidate that declares the input, so each
+  # case tests the dependency graph the run declares. This changes no assertion.
+  if [[ "${trace_id}" != "FS-370-HDS-010-SDS-010-SMS-120" ]] \
+     && [[ -d "${workspace_root}/network-control-plane-model" ]] \
+     && [[ -f "${candidate_repo}/flake.nix" ]] \
+     && grep -qE '^[[:space:]]*network-control-plane-model[[:space:]]*(\.url|=)' \
+          "${candidate_repo}/flake.nix"; then
+    lab_cpm="$(readlink -f "${workspace_root}/network-control-plane-model")"
+    if ! (cd "${candidate_repo}" \
+      && nix flake lock --impure \
+        --override-input network-control-plane-model "path:${lab_cpm}" >/dev/null); then
+      printf 'FAIL %s: cannot bind %s to the lab CPM at %s\n' \
+        "${trace_id}" "${candidate_repo}" "${lab_cpm}" >&2
+      exit 1
+    fi
+  fi
   (
     cd "${candidate_repo}"
     # Publish the labs checkout under both names the sibling suites read. A
