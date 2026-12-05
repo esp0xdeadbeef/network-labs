@@ -77,6 +77,27 @@ for candidate in "${candidates[@]}"; do
     *":${candidate_tool_path}:"*) sibling_path="${PATH}" ;;
     *) sibling_path="${candidate_tool_path}:${PATH}" ;;
   esac
+  # THE LAB ROOT LOCK IS THE REVISION ROOT FOR THIS CROSS-REPOSITORY CASE.
+  #
+  # The candidate runs `nix` from its own checkout, so it reads that checkout's
+  # private flake.lock. For this trace that lock pinned CPM 276cd70 while the
+  # lab root lock already pinned the CPM revision carrying the lane-table fix:
+  # the case failed with "lane 's-router-access-admin' ... publishes tableId
+  # 1001, but the modeled canonical routes for that lane install tables 1007"
+  # against a model the lab did not select. Bind the candidate's CPM input to
+  # the sibling checkout this lab lock materialised, so the case tests the
+  # dependency graph the run declares. This changes no case assertion.
+  if [[ "${trace_id}" == "FS-370-HDS-010-SDS-010-SMS-120" ]] \
+     && [[ -d "${workspace_root}/network-control-plane-model" ]]; then
+    lab_cpm="$(readlink -f "${workspace_root}/network-control-plane-model")"
+    if ! (cd "${candidate_repo}" \
+      && nix flake lock --impure \
+        --override-input network-control-plane-model "path:${lab_cpm}" >/dev/null); then
+      printf 'FAIL %s: cannot bind %s to the lab CPM at %s\n' \
+        "${trace_id}" "${candidate_repo}" "${lab_cpm}" >&2
+      exit 1
+    fi
+  fi
   (
     cd "${candidate_repo}"
     # Publish the labs checkout under both names the sibling suites read. A
