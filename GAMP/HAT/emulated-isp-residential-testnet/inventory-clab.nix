@@ -72,6 +72,19 @@ withSatEspRuntimeTargets (selectorFabricLinkRealization {
   deployment = {
     hosts = {
       s-router-clab = {
+        hostManagement = {
+          logicalInterface = "management";
+          link = {
+            kind = "bridge";
+            name = "vlan2";
+          };
+          addressAcquisition = {
+            ipv4 = "dhcp";
+            ipv6 = "disabled";
+            acceptRA = false;
+            useDns = false;
+          };
+        };
         bridgeNetworks = {
           br-c-pppoe = {
             hatPurpose = "residential-pppoe-handoff";

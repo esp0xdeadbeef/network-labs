@@ -1549,6 +1549,10 @@ in
                   ];
                   service = {
                     interface = "overlay-west";
+                    # FS-460-HDS-010-SDS-010-SMS-041: the listen host is an
+                    # explicit modeled fact, not a renderer default.
+                    listenHost = "[::]";
+                    mtu = 1280;
                     name = "nebula-runtime";
                   };
                   relay = {
@@ -1628,6 +1632,10 @@ in
                   ];
                   service = {
                     interface = "nebula1";
+                    # FS-460-HDS-010-SDS-010-SMS-041: the listen host is an
+                    # explicit modeled fact, not a renderer default.
+                    listenHost = "[::]";
+                    mtu = 1280;
                     name = "nebula-runtime";
                   };
                 };
@@ -1645,6 +1653,7 @@ in
                   service = {
                     interface = "overlay-west";
                     listenHost = "172.31.254.4";
+                    mtu = 1280;
                     name = "nebula-runtime";
                     port = 443;
                     publicEndpoints = [
@@ -1800,6 +1809,10 @@ in
                   ];
                   service = {
                     interface = "overlay-west";
+                    # FS-460-HDS-010-SDS-010-SMS-041: the listen host is an
+                    # explicit modeled fact, not a renderer default.
+                    listenHost = "[::]";
+                    mtu = 1280;
                     name = "nebula-runtime";
                   };
                   relay = {

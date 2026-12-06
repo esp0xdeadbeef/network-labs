@@ -303,6 +303,19 @@ withSatEspRuntimeTargets (selectorFabricLinkRealization {
         };
       };
       s-router-nixos = {
+        hostManagement = {
+          logicalInterface = "management";
+          link = {
+            kind = "bridge";
+            name = "vlan2";
+          };
+          addressAcquisition = {
+            ipv4 = "dhcp";
+            ipv6 = "disabled";
+            acceptRA = false;
+            useDns = false;
+          };
+        };
         bridgeNetworks = {
           br-n-pppoe = {
             hatPurpose = "residential-pppoe-handoff";
