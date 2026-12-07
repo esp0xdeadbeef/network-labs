@@ -58,6 +58,25 @@ if [[ "${NETWORK_LABS_RUN_SMT_LIVE_CHECKS:-0}" != "1" ]]; then
   live_skip="1"
 fi
 
+# A path input override is applied to the candidate's nix commands through a
+# wrapper, never by rewriting the candidate's flake.lock. The wrapper directory
+# is scratch space and is removed with the case.
+cpm_wrapper_dirs=()
+cleanup_cpm_wrappers() {
+  local dir
+  for dir in "${cpm_wrapper_dirs[@]}"; do
+    [[ -n "${dir}" ]] && rm -rf "${dir}"
+  done
+}
+trap cleanup_cpm_wrappers EXIT
+cpm_wrapper_bin() {
+  local dir
+  dir="$(mktemp -d "${TMPDIR:-/tmp}/cpm-override.XXXXXX")"
+  ln -s "${repo_root}/tests/lib/bin/nix-cpm-override" "${dir}/nix"
+  cpm_wrapper_dirs+=("${dir}")
+  CPM_WRAPPER_BIN="${dir}"
+}
+
 for candidate in "${candidates[@]}"; do
   printf 'RUN %s: %s\n' "${trace_id}" "${candidate}"
   candidate_repo="$(cd "$(dirname "${candidate}")/.." && pwd)"
@@ -87,17 +106,7 @@ for candidate in "${candidates[@]}"; do
   # against a model the lab did not select. Bind the candidate's CPM input to
   # the sibling checkout this lab lock materialised, so the case tests the
   # dependency graph the run declares. This changes no case assertion.
-  if [[ "${trace_id}" == "FS-370-HDS-010-SDS-010-SMS-120" ]] \
-     && [[ -d "${workspace_root}/network-control-plane-model" ]]; then
-    lab_cpm="$(readlink -f "${workspace_root}/network-control-plane-model")"
-    if ! (cd "${candidate_repo}" \
-      && nix flake lock --impure \
-        --override-input network-control-plane-model "path:${lab_cpm}" >/dev/null); then
-      printf 'FAIL %s: cannot bind %s to the lab CPM at %s\n' \
-        "${trace_id}" "${candidate_repo}" "${lab_cpm}" >&2
-      exit 1
-    fi
-  fi
+  #
   # THE SAME PRIVATE-LOCK DRIFT IS NOT UNIQUE TO FS-370.
   #
   # Every candidate runs `nix` from its own checkout, so it reads that checkout's
@@ -107,19 +116,35 @@ for candidate in "${candidates[@]}"; do
   # The lab root lock already names the CPM revision carrying the fix. Apply the
   # lab's selected CPM to every other candidate that declares the input, so each
   # case tests the dependency graph the run declares. This changes no assertion.
-  if [[ "${trace_id}" != "FS-370-HDS-010-SDS-010-SMS-120" ]] \
+  #
+  # BIND IT AT EVALUATION TIME, NOT BY REWRITING THE CANDIDATE'S LOCK.
+  #
+  # The harness used to run `nix flake lock --override-input ... path:` here.
+  # That writes the candidate's tracked flake.lock, which CI must not do: the
+  # lock is the owning repository's, a post-run check fails a rewritten one, and
+  # the warm cache is keyed on it. The wrapper below adds the same override (and
+  # --no-write-lock-file) to every flake-evaluating nix command the case runs, so
+  # the evaluation still sees the lab CPM and the committed lock stays untouched.
+  cpm_override=0
+  lab_cpm=""
+  if [[ "${trace_id}" == "FS-370-HDS-010-SDS-010-SMS-120" ]] \
+     && [[ -d "${workspace_root}/network-control-plane-model" ]]; then
+    cpm_override=1
+  elif [[ "${trace_id}" != "FS-370-HDS-010-SDS-010-SMS-120" ]] \
      && [[ -d "${workspace_root}/network-control-plane-model" ]] \
      && [[ -f "${candidate_repo}/flake.nix" ]] \
      && grep -qE '^[[:space:]]*network-control-plane-model[[:space:]]*(\.url|=)' \
           "${candidate_repo}/flake.nix"; then
+    cpm_override=1
+  fi
+  cpm_override_real_nix=""
+  if (( cpm_override )); then
     lab_cpm="$(readlink -f "${workspace_root}/network-control-plane-model")"
-    if ! (cd "${candidate_repo}" \
-      && nix flake lock --impure \
-        --override-input network-control-plane-model "path:${lab_cpm}" >/dev/null); then
-      printf 'FAIL %s: cannot bind %s to the lab CPM at %s\n' \
-        "${trace_id}" "${candidate_repo}" "${lab_cpm}" >&2
-      exit 1
-    fi
+    cpm_override_real_nix="$(command -v nix)"
+    cpm_wrapper_bin
+    sibling_path="${CPM_WRAPPER_BIN}:${sibling_path}"
+    printf 'BIND %s: network-control-plane-model -> %s (evaluation-time override, lock not written)\n' \
+      "${trace_id}" "${lab_cpm}"
   fi
   (
     cd "${candidate_repo}"
@@ -141,6 +166,10 @@ for candidate in "${candidates[@]}"; do
       PATH="${sibling_path}" \
       NETWORK_LABS_PATH="${workspace_root}/network-labs" \
       NETWORK_LABS_ROOT="${workspace_root}/network-labs" \
+      CPM_OVERRIDE_REAL_NIX="${cpm_override_real_nix}" \
+      CPM_OVERRIDE_PATH="${lab_cpm}" \
+      NETWORK_CPM_PATH="${lab_cpm}" \
+      NETWORK_INPUT_PATH_NETWORK_CONTROL_PLANE_MODEL="${lab_cpm}" \
       NETWORK_REPO_DIRECT_TEST_OK=1 \
       SKIP_LIVE_CHECKS="${live_skip}" \
       SMS_TEST_TRACE_ID="${trace_id}" \

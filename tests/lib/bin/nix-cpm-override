@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Bind a candidate checkout's network-control-plane-model input at evaluation
+# time, without writing the candidate's flake.lock.
+#
+# A cross-repository case must evaluate the candidate with the lab root's CPM
+# revision. The old harness did that with
+#
+#   nix flake lock --impure --override-input network-control-plane-model \
+#     "path:${lab_cpm}"
+#
+# which REWRITES the candidate's tracked flake.lock. CI must leave every lock as
+# its owning repository committed it; a lock write also invalidates the warmed
+# cache keyed on that lock. This wrapper is installed as `nix` for the duration
+# of the candidate case: every flake-evaluating command receives the same
+# override, and --no-write-lock-file, so the evaluation sees the lab CPM while
+# the checkout keeps its committed lock.
+#
+# Environment (set by tests/lib/run-construction-sms.sh):
+#   CPM_OVERRIDE_REAL_NIX  the real nix binary, resolved before this wrapper is on PATH
+#   CPM_OVERRIDE_PATH      the lab-controlled network-control-plane-model checkout
+set -uo pipefail
+
+real_nix="${CPM_OVERRIDE_REAL_NIX:-}"
+lab_cpm="${CPM_OVERRIDE_PATH:-}"
+if [[ -z "${real_nix}" ]]; then
+  echo "nix-cpm-override: CPM_OVERRIDE_REAL_NIX is not set" >&2
+  exit 127
+fi
+if [[ -z "${lab_cpm}" || ! -d "${lab_cpm}" ]]; then
+  echo "nix-cpm-override: CPM_OVERRIDE_PATH is not a directory: ${lab_cpm:-<unset>}" >&2
+  exit 127
+fi
+
+args=("$@")
+
+# The subcommand is the first non-option argument. For `nix flake <sub>`, the
+# flake subcommand is the next non-option argument. Both forms accept
+# --override-input and --no-write-lock-file after the subcommand.
+cmd_idx=-1
+for i in "${!args[@]}"; do
+  case "${args[$i]}" in
+    -*) ;;
+    *) cmd_idx=$i; break ;;
+  esac
+done
+if (( cmd_idx < 0 )); then
+  exec "${real_nix}" "${args[@]}"
+fi
+
+cmd="${args[$cmd_idx]}"
+case " build develop eval flake print-dev-env run shell bundle copy path-info search " in
+  *" ${cmd} "*) ;;
+  *) exec "${real_nix}" "${args[@]}" ;;
+esac
+
+insert=$((cmd_idx + 1))
+if [[ "${cmd}" == "flake" ]]; then
+  for ((i = cmd_idx + 1; i < ${#args[@]}; i++)); do
+    case "${args[$i]}" in
+      -*) ;;
+      *)
+        insert=$((i + 1))
+        break
+        ;;
+    esac
+  done
+fi
+
+has_cpm_override=0
+has_no_write=0
+for i in "${!args[@]}"; do
+  case "${args[$i]}" in
+    --no-write-lock-file) has_no_write=1 ;;
+    --override-input)
+      if [[ "${args[$((i + 1))]:-}" == "network-control-plane-model" ]]; then
+        has_cpm_override=1
+      fi
+      ;;
+    --override-input=network-control-plane-model)
+      has_cpm_override=1
+      ;;
+  esac
+done
+
+inject=()
+(( has_cpm_override )) || inject+=(--override-input network-control-plane-model "path:${lab_cpm}")
+(( has_no_write )) || inject+=(--no-write-lock-file)
+
+exec "${real_nix}" "${args[@]:0:insert}" "${inject[@]}" "${args[@]:insert}"
