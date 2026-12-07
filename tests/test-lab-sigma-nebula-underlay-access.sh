@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # GAMP-ID: RTM-GUARD-LABS-LAB-SIGMA-NEBULA-UNDERLAY-ACCESS-001
+# GAMP-SCOPE: software-module-test (construction-only; evaluates canonical Nix model data, no live topology)
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"

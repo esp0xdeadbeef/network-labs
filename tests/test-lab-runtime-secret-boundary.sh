@@ -1,13 +1,25 @@
 #!/usr/bin/env bash
 # GAMP-ID: RTM-GUARD-LABS-LAB-RUNTIME-SECRET-BOUNDARY-001
+# GAMP-SCOPE: software-module-test (construction-only)
+# Scans the canonical lab source trees, not a deprecated labs/ path that does
+# not exist in this repository. A missing tree is a failure, not a vacuous pass.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-labs_dir="${repo_root}/labs"
+lab_dirs=(
+  "${repo_root}/active-lab"
+  "${repo_root}/current-lab"
+  "${repo_root}/GAMP/SAT"
+)
 
-if [[ ! -d "${labs_dir}" ]]; then
-  echo "PASS lab-runtime-secret-boundary (no labs/ directory yet)"
-  exit 0
+missing_dirs=()
+for lab_dir in "${lab_dirs[@]}"; do
+  [[ -d "${lab_dir}" ]] || missing_dirs+=("${lab_dir}")
+done
+if ((${#missing_dirs[@]} > 0)); then
+  printf 'FATAL lab runtime secret boundary: canonical lab source tree missing:\n' >&2
+  printf '  - %s\n' "${missing_dirs[@]}" >&2
+  exit 1
 fi
 
 suspicious_file="$(mktemp)"
@@ -16,7 +28,7 @@ trap 'rm -f "${suspicious_file}" "${candidate_file}"' EXIT
 
 rg -n \
   '([0-9]{1,3}\.){3}[0-9]{1,3}|20[0-9a-fA-F]{2}:|2[0-9a-fA-F]{3}:|([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}|unsafeRoutes|ip route|ip rule|iptables|ip6tables|nft |brctl|ip link add.*bridge|macvlan' \
-  "${labs_dir}" \
+  "${lab_dirs[@]}" \
   --glob '*.nix' \
   --glob '*.sh' \
   --glob '*.json' \
@@ -41,6 +53,10 @@ ipv4_allowed() {
   (( a == 192 && b == 0 && c == 2 )) && return 0
   (( a == 198 && b == 51 && c == 100 )) && return 0
   (( a == 203 && b == 0 && c == 113 )) && return 0
+  # The modeled denied-resolver sentinels are policy destinations, not
+  # deployment facts. They are the only public resolver addresses allowed in
+  # plain source; a real public endpoint still fails below.
+  [[ "${ip}" == "1.1.1.1" ]] && return 0
   return 1
 }
 
@@ -66,6 +82,8 @@ line_has_public_ipv6() {
   # addresses are deployment facts and must be SOPS/runtime injected.
   grep -Eiq '(^|[^0-9a-f])(2[0-9a-f]{3}|3[0-9a-f]{3}):' <<<"${line}" || return 1
   grep -Eiq '(^|[^0-9a-f])2001:0?db8:' <<<"${line}" && return 1
+  # Cloudflare's well-known resolver is the modeled denied-resolver sentinel.
+  grep -Eiq '(^|[^0-9a-f])2606:4700:4700::1111([^0-9a-f]|$)' <<<"${line}" && return 1
   return 0
 }
 
