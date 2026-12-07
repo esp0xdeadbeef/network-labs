@@ -255,13 +255,32 @@ jobs:
           if "list" not in jobs.get("test", {}).get("needs", []):
               failures.append("test does not declare `needs: list`")
 
+          # --- 3. no workflow step writes the tracked lock ---------------------------
+          # A drift check needs today's GRAPH, not a modified file in the checkout.
+          # `nix flake update` writes flake.lock; `--output-lock-file` puts it in
+          # scratch instead. Copying a lock into a sibling is the same write. Both
+          # are the invariant this workflow's test jobs already assert at run time,
+          # moved to a static gate so a regression fails before any job runs.
+          for m in re.finditer(r'^\s*nix flake (?:update|lock)\b([^\n]*)$', text, re.M):
+              line = m.group(0).strip()
+              rest = m.group(1)
+              if '--output-lock-file' not in rest and '--no-write-lock-file' not in rest:
+                  failures.append(
+                      f"{line}: flake update/lock writes the tracked lock; "
+                      f"write a scratch lock with --output-lock-file"
+                  )
+          for m in re.finditer(r'^\s*cp\s+[^\n#]*flake\.lock[^\n#]*$', text, re.M):
+              failures.append(
+                  f"{m.group(0).strip()}: copying a lock into a checkout is a lock write"
+              )
+
           if failures:
               print("FAIL FLAKE-GATE: the workflow does not gate tests behind the flake check", file=sys.stderr)
               for f in failures:
                   print(f"  - {f}", file=sys.stderr)
               print("  A green badge must mean the tests ran, not that the flake evaluates.", file=sys.stderr)
               sys.exit(1)
-          print("PASS FLAKE-GATE: one workflow; flake-check + flake-drift -> list -> test")
+          print("PASS FLAKE-GATE: one workflow; flake-check + flake-drift -> list -> test; no step writes a tracked lock")
           CHECK
 
 
@@ -477,10 +496,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          nix flake update
-          git --no-pager diff --stat -- flake.lock || true
+          # THE DRIFT GATE MUST NOT WRITE THE TRACKED LOCK.
+          #
+          # `nix flake update` rewrites flake.lock in the checkout. The gate only
+          # needs today's GRAPH, not a modified file: `--output-lock-file` puts it
+          # in scratch, and the check below reads that scratch lock while keeping
+          # the tracked one untouched. The diff is still printed so an operator can
+          # see what the nightly lock bump would change.
+          today_lock="${RUNNER_TEMP}/flake-today.lock"
+          nix flake update --output-lock-file "${today_lock}"
+          git --no-pager diff --no-index --stat -- flake.lock "${today_lock}" || true
       - name: "Evaluate against today's fleet"
-        run: nix flake check --no-write-lock-file --no-build -L --show-trace
+        shell: bash
+        run: |
+          set -euo pipefail
+          nix flake check --no-write-lock-file \
+            --reference-lock-file "${RUNNER_TEMP}/flake-today.lock" \
+            --no-build -L --show-trace
 
   list:
     name: "list tests"
@@ -1836,7 +1868,8 @@ jobs:
           has_offline=0
           has_no_write=0
           flake_command=0
-          for arg in "\$@"; do
+          args=("\$@")
+          for arg in "\${args[@]}"; do
             case "\${arg}" in
               --offline) has_offline=1 ;;
               --no-write-lock-file) has_no_write=1 ;;
@@ -1847,24 +1880,53 @@ jobs:
           flags=()
           (( has_offline )) || flags+=(--offline)
           if (( flake_command && ! has_no_write )); then
-            first="\${1:-}"
-            case "\${first}" in
-              flake)
-                second="\${2:-}"
-                case "\${second}" in
-                  ""|-*) ;;
-                  *)
-                    shift 2
-                    exec "\${real_nix}" "\${flags[@]}" flake "\${second}" --no-write-lock-file "\$@"
-                    ;;
-                esac
-                ;;
-              -* ) ;;
-              *)
-                shift
-                exec "\${real_nix}" "\${flags[@]}" "\${first}" --no-write-lock-file "\$@"
-                ;;
-            esac
+            cmd_idx=-1
+            skip=0
+            for i in "\${!args[@]}"; do
+              arg="\${args[\$i]}"
+              if (( skip )); then
+                skip=\$((skip - 1))
+                continue
+              fi
+              case "\${arg}" in
+                --option) skip=2 ;;
+                --option=*) skip=1 ;;
+                --experimental-features|--extra-experimental-features|--store|--eval-store| \
+                --include|-I|--system|--log-format|--max-jobs|--cores|--timeout| \
+                --max-silent-time|--builders|--substituters|--trusted-public-keys| \
+                --secret-key-files|--flake-registry)
+                  skip=1 ;;
+                -*) ;;
+                *)
+                  cmd_idx=\$i
+                  break
+                  ;;
+              esac
+            done
+            if (( cmd_idx >= 0 )); then
+              cmd="\${args[\$cmd_idx]}"
+              insert=\$((cmd_idx + 1))
+              case "\${cmd}" in
+                build|develop|eval|print-dev-env|run|shell|bundle|copy|path-info|search)
+                  exec "\${real_nix}" "\${flags[@]}" "\${args[@]:0:insert}" \
+                    --no-write-lock-file "\${args[@]:insert}"
+                  ;;
+                flake)
+                  # `flake <subcommand>`: the flag belongs after the subcommand, and
+                  # `flake --help` has no subcommand to follow it.
+                  for ((i = cmd_idx + 1; i < \${#args[@]}; i++)); do
+                    case "\${args[\$i]}" in
+                      -*) ;;
+                      *)
+                        insert=\$((i + 1))
+                        exec "\${real_nix}" "\${flags[@]}" "\${args[@]:0:insert}" \
+                          --no-write-lock-file "\${args[@]:insert}"
+                        ;;
+                    esac
+                  done
+                  ;;
+              esac
+            fi
           fi
           exec "\${real_nix}" "\${flags[@]}" "\$@"
           WRAPPER
@@ -2401,11 +2463,14 @@ jobs:
           # checkout cannot be evaluated as a flake without rewriting its lock.
           git -C "${target}" fetch --quiet origin main
           git -C "${target}" checkout --quiet FETCH_HEAD
-          # Same reason as the pinned siblings: a revision without a lock evaluates a
-          # freshly resolved nixpkgs, which nothing has warmed.
-          if [[ ! -f "${target}/flake.lock" && -f flake.lock ]]; then
-            cp flake.lock "${target}/flake.lock"
-          fi
+          # NO FOREIGN LOCK IS COPIED HERE.
+          #
+          # This step used to copy this repository's flake.lock into the target when the
+          # target shipped none. That is a lock write, and it is the wrong graph anyway:
+          # the target's flake declares inputs this repository's root node does not map,
+          # so Nix updates the copied lock on first evaluation. The "Siblings evaluate
+          # with a closed store" gate below is the owner: a target without its own lock
+          # fails there with a named error, instead of being patched into looking pinned.
 
       - name: "Run ${{ matrix.test || format('shard {0}', matrix.shard) }}"
         shell: bash
