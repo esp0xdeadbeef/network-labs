@@ -1032,30 +1032,42 @@ jobs:
           # python3-minimal, so nothing about it is free. They are warmed by name
           # because a grep over `tests/` cannot see them: the references live in
           # s88/, in the module that writes the script.
-          mapfile -t shell_attrs < <(
-            {
-              grep -rhoE 'nixpkgs#[A-Za-z0-9._-]+' tests 2>/dev/null | sed 's/^nixpkgs#//'
-              grep -rhoE 'legacyPackages\.[A-Za-z0-9.${}]+' tests 2>/dev/null | sed 's/.*\.//'
-              # Renderer-generated script toolchain (see the note above).
-              printf '%s\n' bash coreutils iproute2 python3Minimal
-            } | grep -vE '^(\.\.\.|currentSystem\}?|withPackages|system\}?|x86.*|path)$' | sort -u || true)
+          # THE LIST IS FLEET-WIDE, NOT THIS REPOSITORY'S.
+          #
+          # The matrix runs cases from every sibling checkout, and those cases ask
+          # for packages by attribute too. Scanning only `tests/` here missed
+          #
+          #   nix build --inputs-from "${repo_root}" --no-link --print-out-paths nixpkgs#kea
+          #
+          # in network-renderer-nixos FS-660-HDS-010-SDS-010-SMS-020, so that shard
+          # bootstrapped Kea from bash53-001 and died on the closed store:
+          #
+          #   error: Cannot build '/nix/store/...-kea-3.2.1.drv' (1 dependency failed)
+          #
+          # The helper reads each input's own `tests/` tree and returns the flake
+          # root it came from, so the attr is evaluated against that input's lock --
+          # the lock the sibling case actually reads when it runs there.
+          mapfile -t shell_refs < <(bash scripts/lib/warm-nixpkgs-attrs.sh "${PWD}" "${RUNNER_TEMP}/flake-archive.json" || true)
           shell_done=0
-          for attr in "${shell_attrs[@]}"; do
+          for ref in "${shell_refs[@]}"; do
             (( SECONDS - apps_started < apps_budget )) || { echo "  nixpkgs# budget reached"; break; }
+            attr="${ref%%$'\t'*}"
+            flake="${ref#*$'\t'}"
+            [[ -n "${attr}" && -n "${flake}" ]] || continue
             # `#inputs.nixpkgs...` is not a flake output attribute path; the input has
             # to be reached through `builtins.getFlake`, as everywhere else here.
             pkg_drv="$(nix eval --no-write-lock-file --impure --raw --expr \
-              "let f = builtins.getFlake \"path:${PWD}\"; in f.inputs.nixpkgs.legacyPackages.\"${system}\".${attr}.drvPath" 2>/dev/null)" || continue
+              "let f = builtins.getFlake \"path:${flake}\"; in f.inputs.nixpkgs.legacyPackages.\"${system}\".${attr}.drvPath" 2>/dev/null)" || continue
             if nix-store -r "${pkg_drv}" > /dev/null 2>&1; then
               while read -r o; do
                 [[ -n "${o}" ]] || continue
                 nix path-info "${o}" >/dev/null 2>&1 && printf '%s\n' "${o}" >> "${RUNNER_TEMP}/app-outs.txt"
               done < <(nix-store -q --outputs "${pkg_drv}" 2>/dev/null || true)
-              printf '  nixpkgs#%s realised\n' "${attr}"
+              printf '  nixpkgs#%s realised from %s\n' "${attr}" "$(basename "${flake}")"
               shell_done=$((shell_done + 1))
             fi
           done
-          echo "PASS CACHE-NIXPKG-ATTRS: ${shell_done} of ${#shell_attrs[@]} nixpkgs# attribute(s) realised"
+          echo "PASS CACHE-NIXPKG-ATTRS: ${shell_done} of ${#shell_refs[@]} nixpkgs# attribute(s) realised"
 
           # FLAKE `checks` -- a third thing tests build that is neither an app nor a
           # package.
