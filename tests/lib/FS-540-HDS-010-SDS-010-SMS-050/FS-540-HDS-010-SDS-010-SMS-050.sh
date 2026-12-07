@@ -17,8 +17,16 @@ jq -e '
   and .fs540PeerComparison.canonicalPortable == true
   and .fs540PeerComparison.openConfigModelComplete == false
   and .fs540PeerComparison.networkAccess == false
-  and .fs540PeerComparison.warningCount == 1
-  and .fs540PeerComparison.dnsWarningCodes == ["DNS_CORE_UPSTREAM_HARDCODED"]
+  # THE VALID SELECTED PROFILE IS ZERO-WARNING.
+  #
+  # FS-540-HDS-010-SDS-010-SMS-050: "Expected warning records for seeded
+  # non-reproducible profiles and a zero-warning contract for the valid
+  # selected multi-egress profile." FS-540-...-045 no longer hands the iterative
+  # core resolver a public forwarder (network-labs 10fe2c3b), so the
+  # DNS_CORE_UPSTREAM_HARDCODED code belongs to the seeded negative, not to the
+  # accepted source. Asserting an empty list keeps the predicate exact.
+  and .fs540PeerComparison.warningCount == 0
+  and .fs540PeerComparison.dnsWarningCodes == []
   and all(.fs540PeerComparison.inputBundleIdentities[];
     . == $root.fs540PeerComparison.bundleIdentity
   )
