@@ -215,6 +215,14 @@
       lib.validationScheme = validationSchemes.x86_64-linux;
       libBySystem = forAllSystems (system: {
         validationScheme = validationSchemes.${system};
+        lab = import ./lib/lab {
+          inherit
+            inputs
+            system
+            rootLockIdentity
+            networkLabsRevision
+            ;
+        };
       });
 
       packages = forAllSystems (

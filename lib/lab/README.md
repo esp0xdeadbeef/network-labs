@@ -1,0 +1,48 @@
+# Lab scenario constructors
+
+`lib/lab` builds behavioural lab scenarios from a small delta instead of copying
+the staged fabric into every test. The default chain is:
+
+```text
+wan -> upstream-selector -> policy -> downstream-selector -> access
+```
+
+Each module adds one concern:
+
+- `base.nix` — chain, addressing pools, and the realization inventory derived
+  from the compiled/forwarding model.
+- `tenant.nix` — tenant prefixes and access attachments.
+- `relation.nix` — allow, external, cross-tenant, and public-ingress tuples.
+- `bgp.nix` — FS-481 BGP selection, TCP/179 control-plane traffic type, and the
+  inventory BGP mechanism facts.
+- `dns.nix` — the modelled site resolver service and tenant resolver relations.
+- `nat.nix` — explicit uplink NAT44 selection.
+
+A scenario supplies only its delta:
+
+```nix
+lab.build {
+  name = "bgp-dual-wan";
+  wan = "dual";
+  routing = "bgp";
+  tenants = [ "clients" "dmz" ];
+}
+```
+
+The flake exposes the constructors per system as
+`libBySystem.<system>.lab.scenario`, `.compile`, and `.build`. `compile`
+runs the pinned compiler, forwarding model, control-plane model, and
+realization model; `build` is `compile (scenario args)`.
+
+The first behavioural slice is:
+
+| Scenario | Test | FS reference |
+| --- | --- | --- |
+| `bgp-dual-wan` | `tests/lib/FS-481-HDS-010-SDS-010-SMS-010/` | FS-481 |
+| `dns-no-public-fallback` | `tests/lib/FS-540-HDS-010-SDS-010-SMS-010/` | FS-540, FS-550 |
+| `tenant-isolation` | `tests/lib/FS-310-HDS-040-SDS-010-SMS-100/` | FS-310 |
+| `public-ingress` | `tests/lib/FS-210-HDS-010-SDS-010-SMS-020/` | FS-210 |
+
+Each test also evaluates a negative-control scenario (static instead of BGP, a
+public resolver endpoint, a cross-tenant allow, or no public-ingress delta) and
+proves the positive assertion fails for that mutated scenario.
