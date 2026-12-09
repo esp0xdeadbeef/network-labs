@@ -3,18 +3,10 @@
   traceId = "FS-400-HDS-010-SDS-010-SMS-010";
   canonicalSms = "the platform GAMP/SMS/FS-400-HDS-010-SDS-010-SMS-010.md";
   titleSlug = "ipv6-internet-mode-selection";
-  source = {
-    kind = "canonical-sms-source-stub";
-    sourcePath = "GAMP/SMT/FS-400-HDS-010-SDS-010-SMS-010/intent.nix";
-    inventories = {
-      clab = "GAMP/SMT/FS-400-HDS-010-SDS-010-SMS-010/inventory-clab.nix";
-      nixos = "GAMP/SMT/FS-400-HDS-010-SDS-010-SMS-010/inventory-nixos.nix";
-      testClients = "GAMP/SMT/FS-400-HDS-010-SDS-010-SMS-010/inventory-test-clients.nix";
-    };
-    evidenceBoundary = "source-stub-only";
-  };
-  status = "NOT OK";
+  evidenceBoundary = "construction-only";
+  source = null;
+  status = "OK";
   evidence = {
-    observedResult = "canonical SMS mirrored from the platform specification; no focused mini-SMT or owning construction test is registered yet";
+    observedResult = "network-labs/tests/FS-400-HDS-010-SDS-010-SMS-010.sh proves the explicit IPv6 mode gate: the unselected ULA scenario emits nat66-explicit-selection-required and no ULA NAT66 record, and the same scenario with an explicit NAT66 selection emits the ula-nat66 record.";
   };
 }
