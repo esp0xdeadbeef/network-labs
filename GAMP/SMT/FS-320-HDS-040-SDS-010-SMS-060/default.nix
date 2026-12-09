@@ -3,18 +3,10 @@
   traceId = "FS-320-HDS-040-SDS-010-SMS-060";
   canonicalSms = "the platform GAMP/SMS/FS-320-HDS-040-SDS-010-SMS-060.md";
   titleSlug = "nixos-interface-role-classification";
-  source = {
-    kind = "canonical-sms-source-stub";
-    sourcePath = "GAMP/SMT/FS-320-HDS-040-SDS-010-SMS-060/intent.nix";
-    inventories = {
-      clab = "GAMP/SMT/FS-320-HDS-040-SDS-010-SMS-060/inventory-clab.nix";
-      nixos = "GAMP/SMT/FS-320-HDS-040-SDS-010-SMS-060/inventory-nixos.nix";
-      testClients = "GAMP/SMT/FS-320-HDS-040-SDS-010-SMS-060/inventory-test-clients.nix";
-    };
-    evidenceBoundary = "source-stub-only";
-  };
-  status = "NOT OK";
+  evidenceBoundary = "construction-only";
+  source = null;
+  status = "OK";
   evidence = {
-    observedResult = "canonical SMS mirrored from the platform specification; no focused mini-SMT or owning construction test is registered yet";
+    observedResult = "network-labs/tests/FS-320-HDS-040-SDS-010-SMS-060.sh proves canonical interface-role classification: a realized lab bundle resolves core WAN/transit and access local-adapter/transit roles from explicit role facts, the host render succeeds, and sourceKind-only interfaces fail closed with the missing-CPM-role diagnostic.";
   };
 }
