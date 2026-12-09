@@ -227,38 +227,53 @@ than retained as compatibility paths. Git history preserves prior work. The
 FS-166 construction entrypoint is `tests/<full-trace-id>.sh`; its path is
 derived from the selected trace and it invokes the locked validation scheme.
 
-Row-level mini-SMT evidence must not depend on that aggregate renderer script.
-Use `GAMP/SMT/mini-smt/tests.nix` plus
-`tests/run-active-lab-mini-smt.sh <FS-...-SMS-... trace-id>` so one SMT can be tested
-independently. Current renderer mini-SMT IDs are full trace IDs:
-`FS-166-HDS-010-SDS-010-SMS-901`, `FS-166-HDS-010-SDS-010-SMS-902`,
-`FS-166-HDS-010-SDS-010-SMS-903`, `FS-166-HDS-010-SDS-010-SMS-904`,
-`FS-166-HDS-010-SDS-010-SMS-905`, `FS-166-HDS-010-SDS-010-SMS-906`, and
-`FS-470-HDS-010-SDS-010-SMS-010`.
+## Behavior-first test surface
 
-Preferred small row examples are already wired:
+`network-labs` is a behavioral acceptance repository, not a mirror of the
+document tree. A test entrypoint proves one behavior on compiled or rendered
+output and names the FS chart and full trace it proves:
 
-- `tests/run-active-lab-mini-smt.sh FS-800-HDS-030-SDS-030-SMS-010` for
-  `FS-800-HDS-030-SDS-030-SMS-010`, capped to the five-node
-  pppoe-client/downstream-selector/policy/upstream-selector/pppoe-provider path,
-  proving PPPoE provider/customer pairing, fallback rejection, transport
-  classification, and selectable current-lab runtime shape without full HAT/SAT.
-- `tests/run-active-lab-mini-smt.sh FS-800-HDS-010-SDS-020-SMS-040` for
-  `FS-800-HDS-010-SDS-020-SMS-040`, capped to the canonical six-node
-  provider-access path, proving provider-handoff default selection without
-  promoting the PPPoE side core into default reachability.
-- `tests/run-active-lab-mini-smt.sh FS-500-HDS-010-SDS-010-SMS-010` for
-  `FS-500-HDS-010-SDS-010-SMS-010`, capped to the five-node
-  client/downstream-selector/policy/upstream-selector/testnet path required by
-  current NFM, proving only structured reachability decision classification.
-- `tests/run-active-lab-mini-smt.sh FS-500-HDS-010-SDS-010-SMS-040` for
-  `FS-500-HDS-010-SDS-010-SMS-040`, capped to `router-a` and `router-b`,
-  proving only one p2p link, two router endpoints, and one next-hop route atom.
+```sh
+# GAMP-FS: FS-481
+# GAMP-TRACE: FS-481-HDS-010-SDS-010-SMS-010
+```
 
-Inspect the selected row input with
-`tests/run-active-lab-mini-smt.sh --source <FS-...-SMS-... trace-id>` before running it.
-Do not use `all`, full active-lab, HAT/SAT, or aggregate renderer-entry scripts
-as proof for one SMT row.
+Every top-level `tests/FS-*.sh` carries both headers; the
+`behavior-test-references` flake check enforces that. A wrapper that only
+delegates to another file, a source-stub mirror row, or a test that only checks
+a document contains a phrase is not a behavior test and is not kept here.
+
+The shared scenario constructors live in `lib/lab`. A test supplies its delta
+and evaluates the compiled/forwarded/control-plane/realization output with a
+negative control:
+
+```nix
+lab.build {
+  name = "bgp-dual-wan";
+  fs = [ "FS-481" ];
+  trace = "FS-481-HDS-010-SDS-010-SMS-010";
+  wan = "dual";
+  routing = "bgp";
+  tenants = [ "clients" "dmz" ];
+}
+```
+
+The current behavior slice is:
+
+| Scenario | Entrypoint | FS reference |
+| --- | --- | --- |
+| `bgp-dual-wan` | `tests/FS-481-HDS-010-SDS-010-SMS-010.sh` | FS-481 |
+| `dns-no-public-fallback` | `tests/FS-540-HDS-010-SDS-010-SMS-010.sh` | FS-540, FS-550 |
+| `tenant-isolation` | `tests/FS-310-HDS-040-SDS-010-SMS-100.sh` | FS-310 |
+| `public-ingress` | `tests/FS-210-HDS-010-SDS-010-SMS-020.sh` | FS-210 |
+| consumed-path boundary | `tests/FS-172-HDS-020-SDS-010-SMS-010-boundary-manifest.sh` | FS-171, FS-172 |
+| lab boundary | `tests/FS-173-HDS-010-SDS-010-SMS-070.sh` | FS-173 |
+
+`tests/test.sh` is the local sweep; `.github/workflows/tests-matrix.yml` runs the
+same entrypoints one job at a time. `GAMP/SMT`, `GAMP/SDS`, and `GAMP/SIT` remain
+the construction sources the validation scheme consumes. The old `GAMP/SMS`
+source-stub mirror rows and the per-trace delegation entrypoints were removed:
+they duplicated documents and could pass without testing a behavior.
 
 SMT rows that need intent-source coverage must use row-specific directories
 under `GAMP/SMT/<FS-XXX-HDS-XXX-SDS-XXX-SMS-XXX>/`. Put the row's selected
@@ -267,15 +282,12 @@ directory `GAMP/SIT/<FS-XXX-HDS-XXX-SDS-XXX>/` and define one or more SMS
 inputs in that row's `default.nix`.
 
 Every mini input in `GAMP/SMT/mini-smt/tests.nix` must also map to template
-inputs under `GAMP/SDS/<FS-XXX-HDS-XXX-SDS-XXX>/` and
-`GAMP/SMS/<FS-XXX-HDS-XXX-SDS-XXX-SMS-XXX>/`. Those SDS/SMS rows are source
-templates for deterministic POC work. SMT/SIT rows remain the evidence-facing
+inputs under `GAMP/SDS/<FS-HDS-SDS>/`. The SDS rows are source templates for
+deterministic POC work. SMT/SIT rows remain the evidence-facing
 construction/integration layers.
 
-Select row-local sources with `active-lab.mkSource { intent = ...; }` or
-inspect the manifest source with
-`tests/run-active-lab-mini-smt.sh --source <FS-...-SMS-... trace-id>`. Do not rewrite the
-`current-lab` or host compatibility shims by hand to run a specific row.
+Select row-local sources through the manifest and the active-lab selector. Do
+not rewrite the `current-lab` or host compatibility shims by hand.
 
 Examples of intended use:
 

@@ -1,1 +1,68 @@
-lib/run-construction-sms.sh
+#!/usr/bin/env bash
+# GAMP-ID: FS-481-HDS-010-SDS-010-SMS-010
+# GAMP-FS: FS-481
+# GAMP-TRACE: FS-481-HDS-010-SDS-010-SMS-010
+# GAMP-SCOPE: software-module-test
+#
+# Behavior: a dual-WAN scenario that selects BGP realizes BGP on both exits,
+# with the BGP control-plane traffic type and a satisfiable ASN/topology. The
+# negative control evaluates the same scenario with routing = static and the
+# BGP predicate must be false.
+set -euo pipefail
+
+repo_root="${SMS_TEST_REPO_ROOT:-$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)}"
+
+result="$(
+  REPO_ROOT="$repo_root" nix eval --impure --json --no-write-lock-file --expr '
+    let
+      flake = builtins.getFlake ("path:" + builtins.getEnv "REPO_ROOT");
+      system = builtins.currentSystem;
+      lab = flake.libBySystem.${system}.lab;
+      args = {
+        name = "bgp-dual-wan";
+        fs = [ "FS-481" ];
+        trace = "FS-481-HDS-010-SDS-010-SMS-010";
+        wan = "dual";
+        routing = "bgp";
+        tenants = [ "clients" "dmz" ];
+      };
+      positive = lab.build args;
+      negative = lab.build (args // { routing = "static"; });
+
+      bgpOk = site:
+        site.routing.mode == "bgp"
+        && site.routing.bgp.asn == 65000
+        && site.routing.bgp.topology == "policy-rr"
+        && builtins.length (builtins.attrNames site.routing.uplinks) == 2
+        && builtins.all
+          (uplink:
+            uplink.mode == "bgp"
+            && (uplink.bgp.peerAsn or null) != null
+            && (uplink.bgp.peerAddr4 or null) != null)
+          (builtins.attrValues site.routing.uplinks);
+    in
+    {
+      positive = bgpOk positive.site;
+      negative = bgpOk negative.site;
+      negative_static = negative.site.routing.mode == "static";
+      bundleOk =
+        builtins.isString positive.bundle.bundleIdentity
+        && positive.bundle.kind == "network-realization-bundle";
+      refsOk =
+        positive.references.fs == [ "FS-481" ]
+        && positive.references.trace == "FS-481-HDS-010-SDS-010-SMS-010"
+        && negative.references == positive.references;
+      missingRefsFail =
+        !(builtins.tryEval (lab.scenario { name = "missing-refs"; })).success;
+    }
+  '
+)"
+
+jq -e '.positive == true and .negative == false and .negative_static == true and .bundleOk == true and .refsOk == true and .missingRefsFail == true' \
+  <<<"$result" >/dev/null || {
+  printf 'FAIL FS-481-HDS-010-SDS-010-SMS-010 lab-bgp-dual-wan\n' >&2
+  jq . <<<"$result" >&2
+  exit 1
+}
+
+echo "PASS FS-481-HDS-010-SDS-010-SMS-010 lab-bgp-dual-wan"

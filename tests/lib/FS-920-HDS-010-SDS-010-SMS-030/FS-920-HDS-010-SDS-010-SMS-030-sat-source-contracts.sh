@@ -1,1 +1,0 @@
-../shared/FS-910-HDS-010-SDS-010-SMS-010-sat-source-contracts-fs910-fs920-fs930-sat-source-contracts.sh

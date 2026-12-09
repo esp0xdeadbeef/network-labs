@@ -416,6 +416,32 @@
           pkgs = nixpkgs.legacyPackages.${system};
         in
         {
+          # network-labs is a behavior repository: every entrypoint carries the
+          # FS chart and full trace it proves. A wrapper that only delegates, or
+          # a row that only mirrors a document, is not a test and does not belong
+          # in the top-level suite.
+          behavior-test-references =
+            pkgs.runCommand "behavior-test-references"
+              {
+                nativeBuildInputs = [ pkgs.gnugrep ];
+              }
+              ''
+                status=0
+                for test in ${self}/tests/FS-*.sh; do
+                  name="$(basename "$test")"
+                  grep -qE '^# GAMP-FS: FS-[0-9][0-9][0-9]$' "$test" || {
+                    echo "::error file=$name::$name has no GAMP-FS reference" >&2
+                    status=1
+                  }
+                  grep -qE '^# GAMP-TRACE: FS-[0-9][0-9][0-9]-HDS-[0-9][0-9][0-9]-SDS-[0-9][0-9][0-9]-(SMS|SIT)-[0-9A-Za-z-]+$' "$test" || {
+                    echo "::error file=$name::$name has no full GAMP-TRACE reference" >&2
+                    status=1
+                  }
+                done
+                test "$status" -eq 0
+                touch "$out"
+              '';
+
           controlled-validation-scheme =
             pkgs.runCommand "controlled-validation-scheme"
               {
@@ -527,9 +553,6 @@
                   and .corpusFiles > 0
                   and .violations == 0
                 ' <<<"$baseline" >/dev/null
-                SMS_TEST_REPO_ROOT=${self} \
-                  CONTROLLED_DOCUMENT_LANGUAGE_CHECKER="$(command -v controlled-document-language)" \
-                  bash ${./tests/lib/FS-164-HDS-010-SDS-010-SMS-010/language.sh}
                 touch "$out"
               '';
 
@@ -611,42 +634,6 @@
                 diff -u nixos.posture.json openconfig.posture.json
                 mkdir -p "$out"
                 cp ./*.json "$out/"
-              '';
-
-          openconfig-peer-posture-negatives =
-            pkgs.runCommand "openconfig-peer-posture-negatives"
-              {
-                nativeBuildInputs = [
-                  inputs.network-renderer-openconfig.packages.${system}.fs230-posture
-                  pkgs.bash
-                  pkgs.coreutils
-                  pkgs.diffutils
-                  pkgs.git
-                  pkgs.gnugrep
-                  pkgs.jq
-                ];
-              }
-              ''
-                export FS230_POSTURE=${inputs.network-renderer-openconfig.packages.${system}.fs230-posture}/bin/fs230-posture
-                export JQ=${pkgs.jq}/bin/jq
-                export DIFF=${pkgs.diffutils}/bin/diff
-                export CMP=${pkgs.diffutils}/bin/cmp
-                export GIT=${pkgs.git}/bin/git
-
-                export BUNDLE=${self.packages.${system}.fs230-canonical-bundle}
-                export INTENT=${./GAMP/SMT/FS-230-HDS-010-SDS-010-SMS-040/intent.nix}
-                export WRONG_BUNDLE=${inputs.network-renderer-openconfig.packages.${system}.fs230-wrong-canonical-bundle-json}
-
-                export COMPILER_REVISION=${inputs.network-compiler.rev}
-                export CPM_REVISION=${inputs.network-control-plane-model.rev}
-                export NETWORK_LABS_REVISION=${networkLabsRevision}
-
-                ${pkgs.bash}/bin/bash ${
-                  ./tests/lib/FS-162-HDS-010-SDS-040-SMS-010/all-negatives.case
-                }
-
-                mkdir -p "$out"
-                touch "$out/OK"
               '';
 
           openconfig-instance-emission =

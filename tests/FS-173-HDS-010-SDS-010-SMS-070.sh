@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # GAMP-ID: FS-173-HDS-010-SDS-010-SMS-070
+# GAMP-FS: FS-173
+# GAMP-TRACE: FS-173-HDS-010-SDS-010-SMS-070
 # GAMP-SCOPE: software-module-test
 #
 # SPEC:   GAMP/SMS/FS-173-HDS-010-SDS-010-SMS-070.md

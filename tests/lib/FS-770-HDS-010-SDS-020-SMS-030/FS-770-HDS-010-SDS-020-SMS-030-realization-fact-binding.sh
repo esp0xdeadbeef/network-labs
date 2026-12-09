@@ -1,1 +1,0 @@
-../shared/FS-770-HDS-010-SDS-020-SMS-030-realization-fact-binding.sh

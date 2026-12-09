@@ -1,1 +1,0 @@
-../shared/FS-780-HDS-010-SDS-010-SMS-010-lab-sigma-wan-vlan-uplink-authority.sh

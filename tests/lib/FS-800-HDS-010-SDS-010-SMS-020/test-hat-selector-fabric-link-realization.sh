@@ -1,1 +1,0 @@
-../shared/test-hat-selector-fabric-link-realization.sh

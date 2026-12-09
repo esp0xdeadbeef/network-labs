@@ -1,1 +1,0 @@
-../shared/FS-705-HDS-010-SDS-010-SMS-020-active-lab-runtime-artifact-sms-sit-boundary.sh

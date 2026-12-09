@@ -1,1 +1,0 @@
-../shared/FS-800-HDS-010-SDS-030-SMS-020-hat-selector-fabric-link-realization.sh

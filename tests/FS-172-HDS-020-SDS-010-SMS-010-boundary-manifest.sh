@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 # GAMP-ID: FS-172-HDS-020-SDS-010-SMS-010
+# GAMP-FS: FS-171
+# GAMP-FS: FS-172
+# GAMP-TRACE: FS-172-HDS-020-SDS-010-SMS-010
 # GAMP-SCOPE: software-module-test (consumed-path declaration and audit)
 #
 # FS-172 "Derived-Fact Source Necessity", FS-171 "Layer Ownership Invariants":

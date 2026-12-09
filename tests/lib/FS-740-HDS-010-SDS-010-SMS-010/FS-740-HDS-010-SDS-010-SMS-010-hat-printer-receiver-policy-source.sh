@@ -1,1 +1,0 @@
-../shared/FS-740-HDS-010-SDS-010-SMS-010-hat-printer-receiver-policy-source.sh

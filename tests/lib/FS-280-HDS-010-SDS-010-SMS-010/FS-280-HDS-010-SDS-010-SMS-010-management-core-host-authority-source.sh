@@ -1,1 +1,0 @@
-../shared/FS-240-HDS-010-SDS-010-SMS-020-management-core-host-authority-source.sh
