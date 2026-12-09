@@ -22,6 +22,8 @@ result="$(
       lab = flake.libBySystem.${system}.lab;
       args = {
         name = "dns-no-public-fallback";
+        fs = [ "FS-540" "FS-550" ];
+        trace = "FS-540-HDS-010-SDS-010-SMS-010";
         tenants = [ "clients" ];
       };
       publicResolvers = [
@@ -79,11 +81,15 @@ result="$(
       bundleOk =
         builtins.isString positive.bundle.bundleIdentity
         && positive.bundle.kind == "network-realization-bundle";
+      refsOk =
+        positive.references.fs == [ "FS-540" "FS-550" ]
+        && positive.references.trace == "FS-540-HDS-010-SDS-010-SMS-010"
+        && negative.references == positive.references;
     }
   '
 )"
 
-jq -e '.positive == true and .negative == false and .bundleOk == true' \
+jq -e '.positive == true and .negative == false and .bundleOk == true and .refsOk == true' \
   <<<"$result" >/dev/null || {
   printf 'FAIL FS-540-HDS-010-SDS-010-SMS-010 lab-dns-no-public-fallback\n' >&2
   jq . <<<"$result" >&2

@@ -18,16 +18,24 @@ Each module adds one concern:
 - `dns.nix` — the modelled site resolver service and tenant resolver relations.
 - `nat.nix` — explicit uplink NAT44 selection.
 
-A scenario supplies only its delta:
+A scenario supplies only its delta, plus the FS rows and optional full trace it
+proves:
 
 ```nix
 lab.build {
   name = "bgp-dual-wan";
+  fs = [ "FS-481" ];
+  trace = "FS-481-HDS-010-SDS-010-SMS-010";
   wan = "dual";
   routing = "bgp";
   tenants = [ "clients" "dmz" ];
 }
 ```
+
+`fs` is required and every entry must be an exact `FS-NNN` id. `trace` is the
+full row id when the scenario proves an SMS row, and its `FS-NNN` prefix must be
+one of the declared `fs` rows. The compiled scenario carries both under
+`references`, so a test can assert the contract identity it exercised.
 
 The flake exposes the constructors per system as
 `libBySystem.<system>.lab.scenario`, `.compile`, and `.build`. `compile`

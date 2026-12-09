@@ -20,6 +20,8 @@ result="$(
       lab = flake.libBySystem.${system}.lab;
       args = {
         name = "bgp-dual-wan";
+        fs = [ "FS-481" ];
+        trace = "FS-481-HDS-010-SDS-010-SMS-010";
         wan = "dual";
         routing = "bgp";
         tenants = [ "clients" "dmz" ];
@@ -46,11 +48,17 @@ result="$(
       bundleOk =
         builtins.isString positive.bundle.bundleIdentity
         && positive.bundle.kind == "network-realization-bundle";
+      refsOk =
+        positive.references.fs == [ "FS-481" ]
+        && positive.references.trace == "FS-481-HDS-010-SDS-010-SMS-010"
+        && negative.references == positive.references;
+      missingRefsFail =
+        !(builtins.tryEval (lab.scenario { name = "missing-refs"; })).success;
     }
   '
 )"
 
-jq -e '.positive == true and .negative == false and .negative_static == true and .bundleOk == true' \
+jq -e '.positive == true and .negative == false and .negative_static == true and .bundleOk == true and .refsOk == true and .missingRefsFail == true' \
   <<<"$result" >/dev/null || {
   printf 'FAIL FS-481-HDS-010-SDS-010-SMS-010 lab-bgp-dual-wan\n' >&2
   jq . <<<"$result" >&2

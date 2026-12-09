@@ -13,9 +13,50 @@ let
       forwardingModel
       ;
   };
+  fsPattern = "FS-[0-9]+";
+  tracePattern = "FS-[0-9]+-HDS-[0-9]+-SDS-[0-9]+-SMS-[0-9A-Za-z][0-9A-Za-z-]*";
+
+  validateScenarioRefs =
+    args:
+    let
+      name = args.name or "unnamed";
+      fs = args.fs or [ ];
+      trace = args.trace or null;
+      validFs = builtins.all (ref: builtins.match fsPattern ref != null) fs;
+      traceBelongsToFs =
+        trace == null
+        || builtins.any
+          (ref: builtins.substring 0 (builtins.stringLength ref + 1) trace == "${ref}-")
+          fs;
+      validTrace =
+        trace == null
+        || (builtins.match tracePattern trace != null && traceBelongsToFs);
+    in
+    if fs == [ ] then
+      throw "lab scenario '${name}' must declare fs = [ \"FS-NNN\" ]"
+    else if !validFs then
+      throw "lab scenario '${name}' has an invalid FS reference"
+    else if !validTrace then
+      throw "lab scenario '${name}' has an invalid trace reference"
+    else
+      true;
+
+  mkScenario =
+    args:
+    if validateScenarioRefs args then
+      base.mk (
+        args
+        // {
+          fs = args.fs or [ ];
+          trace = args.trace or null;
+        }
+      )
+    else
+      throw "unreachable";
+
 in
 rec {
-  scenario = args: base.mk args;
+  scenario = args: mkScenario args;
 
   compile =
     scenario:

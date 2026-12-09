@@ -20,6 +20,8 @@ result="$(
       lab = flake.libBySystem.${system}.lab;
       args = {
         name = "tenant-isolation";
+        fs = [ "FS-310" ];
+        trace = "FS-310-HDS-040-SDS-010-SMS-100";
         tenants = [ "clients" "dmz" ];
       };
       positive = lab.build args;
@@ -77,11 +79,15 @@ result="$(
       bundleOk =
         builtins.isString positive.bundle.bundleIdentity
         && positive.bundle.kind == "network-realization-bundle";
+      refsOk =
+        positive.references.fs == [ "FS-310" ]
+        && positive.references.trace == "FS-310-HDS-040-SDS-010-SMS-100"
+        && negative.references == positive.references;
     }
   '
 )"
 
-jq -e '.positive == true and .negative == false and .bundleOk == true' \
+jq -e '.positive == true and .negative == false and .bundleOk == true and .refsOk == true' \
   <<<"$result" >/dev/null || {
   printf 'FAIL FS-310-HDS-040-SDS-010-SMS-100 lab-tenant-isolation\n' >&2
   jq . <<<"$result" >&2
