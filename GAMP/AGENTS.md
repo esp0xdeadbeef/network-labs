@@ -176,17 +176,15 @@ blocked with the exact missing harness, host, or command.
 
 ## Focused Test Commands
 
-Run the focused checks that match the edit:
+From the repository root, run the behavior entrypoint that matches the edit:
 
 ```bash
-bash ../tests/test-smt-traceability-docs.sh
-bash ../tests/test-hat-traceability-docs.sh
-bash ../tests/test-sit-traceability-docs.sh
-bash ../tests/test-sat-traceability-docs.sh
-bash ../tests/test-gamp-vlan2-host-adapter-template.sh
-bash ../tests/FS-166-HDS-010-SDS-010-SMS-900.sh
-bash ../tests/test-active-lab-emulated-sms-trace.sh
-bash ../tests/test-gamp-worker-hardware-validation-docs.sh
+tests/run-one.sh tests/FS-172-HDS-020-SDS-010-SMS-010-boundary-manifest.sh
+tests/run-one.sh tests/FS-173-HDS-010-SDS-010-SMS-070.sh
+tests/run-one.sh tests/FS-210-HDS-010-SDS-010-SMS-020.sh
+tests/run-one.sh tests/FS-310-HDS-040-SDS-010-SMS-100.sh
+tests/run-one.sh tests/FS-481-HDS-010-SDS-010-SMS-010.sh
+tests/run-one.sh tests/FS-540-HDS-010-SDS-010-SMS-010.sh
 ```
 
 For a broader local sweep from the repository root:

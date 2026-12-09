@@ -2,5 +2,8 @@
 set -euo pipefail
 
 repo_root="$(git rev-parse --show-toplevel)"
-"${repo_root}/tests/test-gamp-vlan2-host-adapter-template.sh"
-exec "${repo_root}/tests/test-gamp-worker-hardware-validation-docs.sh"
+
+# Only behavior entrypoints live under tests/ now. The old documentation and
+# source-stub checks were removed with the GAMP/SMS mirror; run the same suite
+# the matrix runs instead of pointing at files that no longer exist.
+NETWORK_REPO_DIRECT_TEST_OK=1 exec "${repo_root}/tests/test.sh"

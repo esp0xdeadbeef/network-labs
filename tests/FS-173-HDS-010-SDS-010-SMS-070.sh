@@ -4,7 +4,7 @@
 # GAMP-TRACE: FS-173-HDS-010-SDS-010-SMS-070
 # GAMP-SCOPE: software-module-test
 #
-# SPEC:   GAMP/SMS/FS-173-HDS-010-SDS-010-SMS-070.md
+# SPEC:   the platform FS-173-HDS-010-SDS-010-SMS-070 row named by GAMP-TRACE
 # OWNER:  network-labs
 # MODULE: the labs row of the FS-173 layer boundary contract
 #
