@@ -54,11 +54,23 @@ result="$(
         && negative.references == positive.references;
       missingRefsFail =
         !(builtins.tryEval (lab.scenario { name = "missing-refs"; })).success;
+      invalidFsFail =
+        !(builtins.tryEval (
+          lab.scenario { name = "invalid-fs"; fs = [ "FS-4" ]; }
+        )).success;
+      traceMismatchFail =
+        !(builtins.tryEval (
+          lab.scenario {
+            name = "trace-mismatch";
+            fs = [ "FS-481" ];
+            trace = "FS-310-HDS-040-SDS-010-SMS-100";
+          }
+        )).success;
     }
   '
 )"
 
-jq -e '.positive == true and .negative == false and .negative_static == true and .bundleOk == true and .refsOk == true and .missingRefsFail == true' \
+jq -e '.positive == true and .negative == false and .negative_static == true and .bundleOk == true and .refsOk == true and .missingRefsFail == true and .invalidFsFail == true and .traceMismatchFail == true' \
   <<<"$result" >/dev/null || {
   printf 'FAIL FS-481-HDS-010-SDS-010-SMS-010 lab-bgp-dual-wan\n' >&2
   jq . <<<"$result" >&2

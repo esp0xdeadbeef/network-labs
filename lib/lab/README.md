@@ -46,10 +46,10 @@ The first behavioural slice is:
 
 | Scenario | Test | FS reference |
 | --- | --- | --- |
-| `bgp-dual-wan` | `tests/lib/FS-481-HDS-010-SDS-010-SMS-010/` | FS-481 |
-| `dns-no-public-fallback` | `tests/lib/FS-540-HDS-010-SDS-010-SMS-010/` | FS-540, FS-550 |
-| `tenant-isolation` | `tests/lib/FS-310-HDS-040-SDS-010-SMS-100/` | FS-310 |
-| `public-ingress` | `tests/lib/FS-210-HDS-010-SDS-010-SMS-020/` | FS-210 |
+| `bgp-dual-wan` | `tests/FS-481-HDS-010-SDS-010-SMS-010.sh` | FS-481 |
+| `dns-no-public-fallback` | `tests/FS-540-HDS-010-SDS-010-SMS-010.sh` | FS-540, FS-550 |
+| `tenant-isolation` | `tests/FS-310-HDS-040-SDS-010-SMS-100.sh` | FS-310 |
+| `public-ingress` | `tests/FS-210-HDS-010-SDS-010-SMS-020.sh` | FS-210 |
 
 Each test also evaluates a negative-control scenario (static instead of BGP, a
 public resolver endpoint, a cross-tenant allow, or no public-ingress delta) and
