@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # GAMP-ID: FS-981-HDS-010-SDS-010-SMS-030
+# GAMP-FS: FS-981
+# GAMP-TRACE: FS-981-HDS-010-SDS-010-SMS-030
 # GAMP-SCOPE: construction-review
 #
 # FS-981: an SMS-controlled construction entrypoint is exactly

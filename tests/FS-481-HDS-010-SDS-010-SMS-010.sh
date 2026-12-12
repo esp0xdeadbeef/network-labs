@@ -66,11 +66,19 @@ result="$(
             trace = "FS-310-HDS-040-SDS-010-SMS-100";
           }
         )).success;
+      invalidTraceFail =
+        !(builtins.tryEval (
+          lab.scenario {
+            name = "invalid-trace";
+            fs = [ "FS-481" ];
+            trace = "FS-481-HDS-010-SDS-010-SMS-01";
+          }
+        )).success;
     }
   '
 )"
 
-jq -e '.positive == true and .negative == false and .negative_static == true and .bundleOk == true and .refsOk == true and .missingRefsFail == true and .invalidFsFail == true and .traceMismatchFail == true' \
+jq -e '.positive == true and .negative == false and .negative_static == true and .bundleOk == true and .refsOk == true and .missingRefsFail == true and .invalidFsFail == true and .traceMismatchFail == true and .invalidTraceFail == true' \
   <<<"$result" >/dev/null || {
   printf 'FAIL FS-481-HDS-010-SDS-010-SMS-010 lab-bgp-dual-wan\n' >&2
   jq . <<<"$result" >&2

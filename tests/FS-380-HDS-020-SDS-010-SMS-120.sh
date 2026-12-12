@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # GAMP-ID: FS-380-HDS-020-SDS-010-SMS-120
+# GAMP-FS: FS-380
+# GAMP-TRACE: FS-380-HDS-020-SDS-010-SMS-120
 # GAMP-SCOPE: active-lab mini SMT; prod-like IPv4 client egress over VLAN4; not HAT/SAT evidence
 set -euo pipefail
 
