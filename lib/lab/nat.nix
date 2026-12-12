@@ -28,12 +28,13 @@ in
 
   uplinkEgress =
     _uplink:
-    lib.optionalAttrs selected.ipv4 {
-      egress.ipv4.translation.mode = "nat44";
-    }
-    // lib.optionalAttrs selected.ipv6 {
-      egress.ipv6.translation.mode = "nat66";
-    };
+    lib.recursiveUpdate
+      (lib.optionalAttrs selected.ipv4 {
+        egress.ipv4.translation.mode = "nat44";
+      })
+      (lib.optionalAttrs selected.ipv6 {
+        egress.ipv6.translation.mode = "nat66";
+      });
 
   hostUplink =
     _uplink:

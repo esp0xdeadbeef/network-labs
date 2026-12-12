@@ -9,10 +9,11 @@
 # the explicit-selection diagnostic and no ULA NAT66 mode record. The same
 # scenario with NAT66 selected emits exactly one ula-nat66 record.
 #
-# The negative control is the unmodified scenario; the positive recovery is the
-# same intent and inventory with the model's NAT66 selection added. No renderer
-# or lab default is consulted, so the mode record can only appear when the
-# selection is explicit.
+# The negative control is the same scenario with nat = "none"; the positive
+# recovery selects nat = "nat66" through the lab constructor. The combined
+# nat44+nat66 mode and an unsupported mode are checked in the same expression.
+# No renderer or lab default is consulted, so the mode record can only appear
+# when the selection is explicit.
 set -euo pipefail
 
 repo_root="${SMS_TEST_REPO_ROOT:-$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)}"
@@ -29,60 +30,36 @@ result="$(
         fs = [ "FS-400" ];
         trace = "FS-400-HDS-010-SDS-010-SMS-010";
         tenants = [ "client" ];
-        nat = "nat44";
+        nat = "none";
       };
       base = lab.build args;
+      selected = lab.build (args // { nat = "nat66"; });
+      both = lab.build (args // { nat = "nat44+nat66"; });
+      invalidNatFails =
+        !(builtins.tryEval
+          (builtins.deepSeq (lab.scenario (args // { nat = "nat99"; })).intent true)).success;
 
-      enterprise = "esp0xdeadbeef";
-      siteName = "lab";
-      site = base.intent.${enterprise}.${siteName};
-      core = site.topology.nodes.s-router-core-wan;
-
-      selectedCore = core // {
-        uplinks = core.uplinks // {
-          wan = core.uplinks.wan // {
-            egress = (core.uplinks.wan.egress or { }) // {
-              ipv6 = (core.uplinks.wan.egress.ipv6 or { }) // {
-                translation = { mode = "nat66"; };
-              };
-            };
-          };
-        };
-      };
-
-      selectedIntent = base.intent // {
-        ${enterprise} = base.intent.${enterprise} // {
-          ${siteName} = site // {
-            topology = site.topology // {
-              nodes = site.topology.nodes // { s-router-core-wan = selectedCore; };
-            };
-          };
-        };
-      };
-
-      host = base.inventory.deployment.hosts.lab-host;
-      selectedHost = host // {
-        uplinks = host.uplinks // {
-          uplink0 = host.uplinks.uplink0 // {
-            ipv6 = (host.uplinks.uplink0.ipv6 or { }) // { egressAuthority = true; };
-          };
-        };
-      };
-      selectedInventory = base.inventory // {
-        deployment = base.inventory.deployment // {
-          hosts = base.inventory.deployment.hosts // { lab-host = selectedHost; };
-        };
-      };
-
-      selected = lab.compile (base // {
-        site = siteName;
-        intent = selectedIntent;
-        inventory = selectedInventory;
-      });
-
-      constructor = lab.build (args // { nat = "nat66"; });
-      unsupportedNatFails =
-        !(builtins.tryEval (lab.build (args // { nat = "nat99"; })).site).success;
+      coreUplink = builtins.head (
+        builtins.attrValues (
+          base.intent.esp0xdeadbeef.lab.topology.nodes.s-router-core-wan.uplinks
+        )
+      );
+      selectedCoreUplink = builtins.head (
+        builtins.attrValues (
+          selected.intent.esp0xdeadbeef.lab.topology.nodes.s-router-core-wan.uplinks
+        )
+      );
+      bothCoreUplink = builtins.head (
+        builtins.attrValues (
+          both.intent.esp0xdeadbeef.lab.topology.nodes.s-router-core-wan.uplinks
+        )
+      );
+      selectedHostUplink = builtins.head (
+        builtins.attrValues selected.inventory.deployment.hosts.lab-host.uplinks
+      );
+      bothHostUplink = builtins.head (
+        builtins.attrValues both.inventory.deployment.hosts.lab-host.uplinks
+      );
 
       baseModes = base.site.ipv6.internetModes.ulaNat66 or [ ];
       baseDiagnostics = base.site.ipv6.diagnostics.ulaNat66 or [ ];
@@ -91,21 +68,27 @@ result="$(
         baseDiagnostics;
       selectedModes = selected.site.ipv6.internetModes.ulaNat66 or [ ];
       selectedDiagnostics = selected.site.ipv6.diagnostics.ulaNat66 or [ ];
-      constructorModes = constructor.site.ipv6.internetModes.ulaNat66 or [ ];
-      constructorDiagnostics = constructor.site.ipv6.diagnostics.ulaNat66 or [ ];
-      constructorMatchesSelected =
-        constructorModes == selectedModes
-        && constructorDiagnostics == selectedDiagnostics;
       record = if selectedModes == [ ] then { } else builtins.head selectedModes;
+      baseTranslation =
+        ((coreUplink.egress.ipv4 or { }).translation or null) != null
+        || ((coreUplink.egress.ipv6 or { }).translation or null) != null;
     in {
-      inherit unsupportedNatFails constructorMatchesSelected;
       baseModeCount = builtins.length baseModes;
       baseHasExplicitSelectionDiagnostic = explicitSelectionDiagnostics != [ ];
       baseDiagnosticsFailClosed = builtins.all
         (diagnostic: (diagnostic.failClosed or false) == true)
         explicitSelectionDiagnostics;
+      baseHasNoTranslation = !baseTranslation;
+      selectedNat66 =
+        (selectedCoreUplink.egress.ipv6.translation.mode or null) == "nat66"
+        && !((selectedCoreUplink.egress.ipv4 or { }) ? translation)
+        && selectedHostUplink.ipv6.egressAuthority == true;
+      bothNat =
+        (bothCoreUplink.egress.ipv4.translation.mode or null) == "nat44"
+        && (bothCoreUplink.egress.ipv6.translation.mode or null) == "nat66"
+        && bothHostUplink.ipv6.egressAuthority == true;
+      invalidNatFails = invalidNatFails;
       selectedModeCount = builtins.length selectedModes;
-      constructorModeCount = builtins.length constructorModes;
       selectedDiagnosticsEmpty = selectedDiagnostics == [ ];
       selectedRecordOk =
         (record.mode or null) == "ula-nat66"
@@ -123,16 +106,18 @@ jq -e '
   .baseModeCount == 0
   and .baseHasExplicitSelectionDiagnostic == true
   and .baseDiagnosticsFailClosed == true
+  and .baseHasNoTranslation == true
+  and .selectedNat66 == true
+  and .bothNat == true
+  and .invalidNatFails == true
   and .selectedModeCount == 1
   and .selectedDiagnosticsEmpty == true
   and .selectedRecordOk == true
-  and .constructorModeCount == 1
-  and .constructorMatchesSelected == true
-  and .unsupportedNatFails == true
 ' <<<"$result" >/dev/null || {
   printf 'FAIL FS-400-HDS-010-SDS-010-SMS-010 lab-ipv6-mode-selection\n' >&2
   jq . <<<"$result" >&2
   exit 1
 }
+
 
 echo "PASS FS-400-HDS-010-SDS-010-SMS-010 lab-ipv6-mode-selection"
