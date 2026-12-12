@@ -16,18 +16,19 @@ let
     in
     walk 0 values;
 
-  hostIpv4 = cidr:
+  hostIpv4 = cidr: offset:
     let
       address = builtins.head (lib.splitString "/" cidr);
       octets = lib.splitString "." address;
     in
-    lib.concatStringsSep "." (lib.init octets ++ [ "10" ]);
+    lib.concatStringsSep "." (lib.init octets ++ [ (toString (10 + offset)) ]);
 
-  hostIpv6 = cidr:
+  hostIpv6 = cidr: offset:
     let
       address = builtins.head (lib.splitString "/" cidr);
+      suffix = toString (10 + offset);
     in
-    if lib.hasSuffix ":" address then address + "10" else address + ":10";
+    if lib.hasSuffix ":" address then address + suffix else address + ":" + suffix;
 
   underlayEgress = uplink: {
     ipv4 = [ "0.0.0.0/0" ];
@@ -343,9 +344,16 @@ in
       siteIntent = intent.${enterprise}.${site};
 
       endpointInventory = builtins.listToAttrs (
-        map (
-          endpoint:
+        lib.imap0 (
+          index: endpoint:
           let
+            # Endpoints in the same tenant share one prefix; the host part must
+            # still be distinct or two services would receive the same address.
+            tenantIndex = builtins.length (
+              builtins.filter
+                (previous: (previous.tenant or null) == (endpoint.tenant or null))
+                (lib.take index siteIntent.ownership.endpoints)
+            );
             prefix = lib.findFirst (
               item: (item.kind or null) == "tenant" && item.name == endpoint.tenant
             ) (builtins.head tenancy.prefixes) siteIntent.ownership.prefixes;
@@ -353,8 +361,8 @@ in
           {
             name = endpoint.name;
             value = {
-              ipv4 = [ (hostIpv4 prefix.ipv4) ];
-              ipv6 = [ (hostIpv6 prefix.ipv6) ];
+              ipv4 = [ (hostIpv4 prefix.ipv4 tenantIndex) ];
+              ipv6 = [ (hostIpv6 prefix.ipv6 tenantIndex) ];
             };
           }
         ) siteIntent.ownership.endpoints
