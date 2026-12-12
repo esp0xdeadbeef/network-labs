@@ -24,13 +24,14 @@ result="$(
       system = builtins.currentSystem;
       lab = flake.libBySystem.${system}.lab;
 
-      base = lab.build {
+      args = {
         name = "fs400-ipv6-mode-selection";
         fs = [ "FS-400" ];
         trace = "FS-400-HDS-010-SDS-010-SMS-010";
         tenants = [ "client" ];
         nat = "nat44";
       };
+      base = lab.build args;
 
       enterprise = "esp0xdeadbeef";
       siteName = "lab";
@@ -79,6 +80,10 @@ result="$(
         inventory = selectedInventory;
       });
 
+      constructor = lab.build (args // { nat = "nat66"; });
+      unsupportedNatFails =
+        !(builtins.tryEval (lab.build (args // { nat = "nat99"; })).site).success;
+
       baseModes = base.site.ipv6.internetModes.ulaNat66 or [ ];
       baseDiagnostics = base.site.ipv6.diagnostics.ulaNat66 or [ ];
       explicitSelectionDiagnostics = builtins.filter
@@ -86,14 +91,21 @@ result="$(
         baseDiagnostics;
       selectedModes = selected.site.ipv6.internetModes.ulaNat66 or [ ];
       selectedDiagnostics = selected.site.ipv6.diagnostics.ulaNat66 or [ ];
+      constructorModes = constructor.site.ipv6.internetModes.ulaNat66 or [ ];
+      constructorDiagnostics = constructor.site.ipv6.diagnostics.ulaNat66 or [ ];
+      constructorMatchesSelected =
+        constructorModes == selectedModes
+        && constructorDiagnostics == selectedDiagnostics;
       record = if selectedModes == [ ] then { } else builtins.head selectedModes;
     in {
+      inherit unsupportedNatFails constructorMatchesSelected;
       baseModeCount = builtins.length baseModes;
       baseHasExplicitSelectionDiagnostic = explicitSelectionDiagnostics != [ ];
       baseDiagnosticsFailClosed = builtins.all
         (diagnostic: (diagnostic.failClosed or false) == true)
         explicitSelectionDiagnostics;
       selectedModeCount = builtins.length selectedModes;
+      constructorModeCount = builtins.length constructorModes;
       selectedDiagnosticsEmpty = selectedDiagnostics == [ ];
       selectedRecordOk =
         (record.mode or null) == "ula-nat66"
@@ -114,6 +126,9 @@ jq -e '
   and .selectedModeCount == 1
   and .selectedDiagnosticsEmpty == true
   and .selectedRecordOk == true
+  and .constructorModeCount == 1
+  and .constructorMatchesSelected == true
+  and .unsupportedNatFails == true
 ' <<<"$result" >/dev/null || {
   printf 'FAIL FS-400-HDS-010-SDS-010-SMS-010 lab-ipv6-mode-selection\n' >&2
   jq . <<<"$result" >&2

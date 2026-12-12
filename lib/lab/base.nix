@@ -315,13 +315,13 @@ in
           index: uplink:
           {
             name = "uplink${toString index}";
-            value = {
+            value = lib.recursiveUpdate {
               bridge = uplinkBridge uplink;
               ipv4.method = "dhcp";
               ipv6.method = "slaac";
               parent = "eno${toString (index + 1)}";
               upstream = uplink;
-            };
+            } (natConfig.hostUplink uplink);
           }
         ) uplinkNames
       );

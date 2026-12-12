@@ -16,7 +16,9 @@ Each module adds one concern:
 - `bgp.nix` — FS-481 BGP selection, TCP/179 control-plane traffic type, and the
   inventory BGP mechanism facts.
 - `dns.nix` — the modelled site resolver service and tenant resolver relations.
-- `nat.nix` — explicit uplink NAT44 selection.
+- `nat.nix` — explicit uplink NAT44/NAT66 selection.  `nat = "none"`,
+  `"nat44"`, `"nat66"`, and `"nat44+nat66"` are the only accepted modes; an
+  unknown mode fails closed instead of silently selecting NAT44.
 
 A scenario supplies only its delta, plus the FS rows and optional full trace it
 proves:
