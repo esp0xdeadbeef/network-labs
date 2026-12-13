@@ -34,6 +34,9 @@ result="$(
       };
       positive = lab.build args;
       negative = lab.build (args // { publicIngress = null; });
+      negativeAuthority = lab.build (
+        args // { publicIngress = args.publicIngress // { includeAuthority = false; }; }
+      );
 
       hasPublicIngress = site:
         let
@@ -62,6 +65,7 @@ result="$(
     {
       positive = hasPublicIngress positive.site;
       negative = hasPublicIngress negative.site;
+      negativeAuthority = hasPublicIngress negativeAuthority.site;
       bundleOk =
         builtins.isString positive.bundle.bundleIdentity
         && positive.bundle.kind == "network-realization-bundle";
@@ -73,7 +77,7 @@ result="$(
   '
 )"
 
-jq -e '.positive == true and .negative == false and .bundleOk == true and .refsOk == true' \
+jq -e '.positive == true and .negative == false and .negativeAuthority == false and .bundleOk == true and .refsOk == true' \
   <<<"$result" >/dev/null || {
   printf 'FAIL FS-210-HDS-010-SDS-010-SMS-020 lab-public-ingress\n' >&2
   jq . <<<"$result" >&2
