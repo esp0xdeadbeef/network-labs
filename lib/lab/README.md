@@ -78,3 +78,23 @@ to the modeled delta. The full local sweep is:
 ```sh
 NETWORK_REPO_DIRECT_TEST_OK=1 TEST_JOBS=2 TEST_FAIL_FAST=0 bash tests/test.sh
 ```
+
+## Independent mutation check
+
+The negative control inside each test proves the predicate reacts to the
+scenario delta. To prove that from outside the test as well, mutate a scratch
+clone of the constructor and run the same entrypoint:
+
+```sh
+scratch="$(mktemp -d)"
+git clone --quiet "$(git rev-parse --show-toplevel)" "$scratch/network-labs"
+sed -i 's/^  enabled = routing == "bgp";$/  enabled = false;/' \
+  "$scratch/network-labs/lib/lab/bgp.nix"
+(cd "$scratch/network-labs" && bash tests/FS-481-HDS-010-SDS-010-SMS-010.sh)
+# expected: FAIL FS-481-HDS-010-SDS-010-SMS-010 lab-bgp-dual-wan
+#           "positive": false
+rm -rf "$scratch"
+```
+
+The real tree is not modified. A mutation that still passes means the test is
+not testing the behavior it names and must be repaired or removed.
