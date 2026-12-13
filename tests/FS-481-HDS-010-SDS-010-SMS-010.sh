@@ -40,11 +40,28 @@ result="$(
             && (uplink.bgp.peerAsn or null) != null
             && (uplink.bgp.peerAddr4 or null) != null)
           (builtins.attrValues site.routing.uplinks);
+
+      bgpTrafficOk = site:
+        builtins.any
+          (trafficType:
+            (trafficType.name or null) == "bgp"
+            && builtins.length
+              (builtins.filter
+                (match:
+                  (match.proto or null) == "tcp"
+                  && (match.dports or [ ]) == [ 179 ]
+                  && (
+                    (match.family or null) == "ipv4"
+                    || (match.family or null) == "ipv6"
+                  ))
+                (trafficType.match or [ ])) == 2)
+          site.communicationContract.trafficTypes;
     in
     {
-      positive = bgpOk positive.site;
-      negative = bgpOk negative.site;
+      positive = bgpOk positive.site && bgpTrafficOk positive.site;
+      negative = bgpOk negative.site && bgpTrafficOk negative.site;
       negative_static = negative.site.routing.mode == "static";
+      negative_bgp_traffic = !(bgpTrafficOk negative.site);
       bundleOk =
         builtins.isString positive.bundle.bundleIdentity
         && positive.bundle.kind == "network-realization-bundle";
@@ -78,7 +95,7 @@ result="$(
   '
 )"
 
-jq -e '.positive == true and .negative == false and .negative_static == true and .bundleOk == true and .refsOk == true and .missingRefsFail == true and .invalidFsFail == true and .traceMismatchFail == true and .invalidTraceFail == true' \
+jq -e '.positive == true and .negative == false and .negative_static == true and .negative_bgp_traffic == true and .bundleOk == true and .refsOk == true and .missingRefsFail == true and .invalidFsFail == true and .traceMismatchFail == true and .invalidTraceFail == true' \
   <<<"$result" >/dev/null || {
   printf 'FAIL FS-481-HDS-010-SDS-010-SMS-010 lab-bgp-dual-wan\n' >&2
   jq . <<<"$result" >&2
