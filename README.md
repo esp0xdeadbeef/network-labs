@@ -269,6 +269,32 @@ The current behavior slice is:
 | consumed-path boundary | `tests/FS-172-HDS-020-SDS-010-SMS-010-boundary-manifest.sh` | FS-171, FS-172 |
 | lab boundary | `tests/FS-173-HDS-010-SDS-010-SMS-070.sh` | FS-173 |
 
+### Negative controls
+
+Every behavior entrypoint compiles its positive scenario and a mutated scenario
+in the same evaluation. The mutation and the predicate it must break are:
+
+| Scenario | Mutation | Predicate that must become false |
+| --- | --- | --- |
+| `bgp-dual-wan` | `routing = "static"` | selected BGP mode and TCP/179 control-plane traffic |
+| `dns-no-public-fallback` | provider endpoint address `1.1.1.1` | every DNS forwarder is non-public and strict egress is on |
+| `tenant-isolation` | explicit `clients -> dmz` allow relation | no cross-tenant allow and one tenant interface per access node |
+| `public-ingress` | no `publicIngress` delta, or `includeAuthority = false` | public exposure record and post-DNAT forward rule from tuple authority |
+
+A test that passes while its mutated scenario also passes is not a behavior
+test. For an external red proof, mutate a scratch worktree and run the same
+entrypoint there:
+
+```sh
+git worktree add --detach /tmp/network-labs-mutation main
+# edit the scenario delta or the owning lib/lab module in /tmp/network-labs-mutation
+/tmp/network-labs-mutation/tests/run-one.sh tests/FS-481-HDS-010-SDS-010-SMS-010.sh
+git worktree remove --force /tmp/network-labs-mutation
+```
+
+The scratch entrypoint must print `FAIL`; the in-tree positive run must print
+`PASS`. The mutation is never committed to the scenario.
+
 `tests/test.sh` is the local sweep; `.github/workflows/tests-matrix.yml` runs the
 same entrypoints one job at a time. `GAMP/SMT`, `GAMP/SDS`, and `GAMP/SIT` remain
 the construction sources the validation scheme consumes. The old `GAMP/SMS`
