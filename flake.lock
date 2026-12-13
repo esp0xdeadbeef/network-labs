@@ -244,11 +244,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797138010,
-        "narHash": "sha256-MzGMBB9k2E4Yz/bxLv67vLrIxSLR+HFnHz4SEZMnHP0=",
+        "lastModified": 1797185604,
+        "narHash": "sha256-AuI2uBHRV3rjq0hcEi+/J+kQQlcNMqj8E2Lyay7iFi8=",
         "owner": "esp0xdeadbeef",
         "repo": "network-renderer-nixos",
-        "rev": "a3846b354dde7a1b3859585d6d36f0a8bac4c8a3",
+        "rev": "4e196295c5102b310973818750d862749b328858",
         "type": "github"
       },
       "original": {
