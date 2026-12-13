@@ -13,8 +13,8 @@ let
       forwardingModel
       ;
   };
-  # The contract IDs are the three-digit FS-NNN rows from
-  # network-codex-agent/GAMP/FS/README.md; FS-4 is not an FS row.
+  # The contract IDs are the three-digit FS-NNN rows from the controlled
+  # GAMP/FS/README.md; FS-4 is not an FS row.
   fsPattern = "FS-[0-9][0-9][0-9]";
   tracePattern = "FS-[0-9][0-9][0-9]-HDS-[0-9][0-9][0-9]-SDS-[0-9][0-9][0-9]-SMS-[0-9][0-9][0-9](-[0-9A-Za-z][0-9A-Za-z-]*)?";
 
