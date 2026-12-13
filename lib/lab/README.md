@@ -56,3 +56,20 @@ The first behavioural slice is:
 Each test also evaluates a negative-control scenario (static instead of BGP, a
 public resolver endpoint, a cross-tenant allow, or no public-ingress delta) and
 proves the positive assertion fails for that mutated scenario.
+
+Run the vertical slice directly from the repository root:
+
+```sh
+bash tests/FS-481-HDS-010-SDS-010-SMS-010.sh   # bgp-dual-wan
+bash tests/FS-540-HDS-010-SDS-010-SMS-010.sh   # dns-no-public-fallback
+bash tests/FS-310-HDS-040-SDS-010-SMS-100.sh   # tenant-isolation
+bash tests/FS-210-HDS-010-SDS-010-SMS-020.sh   # public-ingress
+```
+
+Each script recompiles both its positive scenario and its mutated negative
+control, so the PASS line is evidence that the behavior predicate is sensitive
+to the modeled delta. The full local sweep is:
+
+```sh
+NETWORK_REPO_DIRECT_TEST_OK=1 TEST_JOBS=2 TEST_FAIL_FAST=0 bash tests/test.sh
+```
