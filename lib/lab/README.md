@@ -53,6 +53,11 @@ The first behavioural slice is:
 | `tenant-isolation` | `tests/FS-310-HDS-040-SDS-010-SMS-100.sh` | FS-310 |
 | `public-ingress` | `tests/FS-210-HDS-010-SDS-010-SMS-020.sh` | FS-210 |
 
+The FS-481 slice asserts the selected BGP routing mode, both WAN exits, and the
+declared BGP control-plane traffic type (TCP port 179 for IPv4 and IPv6). Its
+static negative control proves the routing mode and the control-plane traffic
+type are absent when BGP is not selected.
+
 Each test also evaluates a negative-control scenario (static instead of BGP, a
 public resolver endpoint, a cross-tenant allow, or no public-ingress delta) and
 proves the positive assertion fails for that mutated scenario.
