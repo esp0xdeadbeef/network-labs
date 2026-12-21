@@ -1,6 +1,6 @@
 # Candidate -> Canary -> Prod Promotion-Gate Specification
 
-Trace: FS-950-HDS-010-SDS-010-SMS-050
+Trace: FS-950
 
 This is a future gate definition only. This package does not register or
 start any image and does not access the canary or live production

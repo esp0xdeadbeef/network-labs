@@ -1,1 +1,0 @@
-import ./inventory-nixos.nix

@@ -1,6 +1,6 @@
 # Override / Hotpatch Disposition Ledger
 
-Trace: FS-950-HDS-010-SDS-010-SMS-050
+Trace: FS-950
 
 - `hostName-lib.mkForce` — classification: **remove** — rationale: audit-fact:candidate-evaluation — effective hostname remains s-router-prod after removing the lib.mkForce hostname override; removal is safe and approved by user audit facts
 - `qemu-mkForce` — classification: **retain** — rationale: audit-fact:candidate-evaluation — removal adds default user networking and duplicate vmbr4 NICs; retained conservatively

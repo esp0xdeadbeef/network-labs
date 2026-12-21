@@ -52,7 +52,6 @@ in
       extraServices = args.extraServices or [ ];
       extraEndpoints = args.extraEndpoints or [ ];
       fs = args.fs or [ ];
-      trace = args.trace or null;
 
       uplinkNames = if wan == "dual" then [ "isp-a" "isp-b" ] else [ "wan" ];
       coreNames = map (uplink: "s-router-core-${uplink}") uplinkNames;
@@ -416,7 +415,7 @@ in
         ;
       name = args.name or "lab";
       kind = "network-labs/lib/lab";
-      inherit fs trace;
-      references = { inherit fs trace; };
+      inherit fs;
+      references = { inherit fs; };
     };
 }

@@ -1,6 +1,6 @@
 # Provenance and Redaction Manifest
 
-Trace: FS-950-HDS-010-SDS-010-SMS-050
+Trace: FS-950
 
 ## Input Provenance (sha256 of consumed offline inputs)
 

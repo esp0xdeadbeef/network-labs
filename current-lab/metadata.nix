@@ -1,9 +1,8 @@
 {
-  layer = "HAT";
-  selector = "emulated-isp-residential-testnet";
-  traceId = "emulated-isp-residential-testnet";
-  sourceKind = "hat-source";
-  sourceRoot = "GAMP/HAT/emulated-isp-residential-testnet";
-  sourcePath = "GAMP/HAT/emulated-isp-residential-testnet/intent.nix";
-  selectedBy = "scripts/select-current-lab.sh HAT emulated-isp-residential-testnet";
+  layer = "FAT";
+  selector = "current-lab";
+  sourceKind = "current-lab-source";
+  sourceRoot = "current-lab/source/emulated-testnet";
+  sourcePath = "current-lab/source/emulated-testnet/intent.nix";
+  selectedBy = "current-lab/default.nix";
 }

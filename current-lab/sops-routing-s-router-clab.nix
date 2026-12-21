@@ -1,1 +1,6 @@
-import ../GAMP/HAT/emulated-isp-residential-testnet/sops-routing-s-router-clab.nix
+{ ... }:
+
+{
+  sops.secrets."clients/client-01/identity/mac" = { sopsFile = ../fixtures/protected-test-secrets/emulated-testnet/secrets/sops-s-router-clab.yaml; };
+  sops.secrets."clients/client-01/credentials/pppoePassword" = { sopsFile = ../fixtures/protected-test-secrets/emulated-testnet/secrets/sops-s-router-clab.yaml; };
+}

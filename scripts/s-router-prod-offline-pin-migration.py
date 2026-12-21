@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# GAMP-ID: FS-950-HDS-010-SDS-010-SMS-050
+# FS-ID: FS-950
 # GAMP-SCOPE: CMC — s-router-prod offline latest-pin migration documentation module
 #
 # Deterministic offline migration-planning/documentation module owned by
@@ -12,8 +12,8 @@
 # targetPathClass) may name production path semantics — the module never
 # opens, stats, reads, hashes, enumerates, or executes against those paths.
 #
-# Trace chain: FS-950 -> FS-950-HDS-010 -> FS-950-HDS-010-SDS-010 ->
-#              FS-950-HDS-010-SDS-010-SMS-050
+# Trace chain: FS-950 -> FS-950 -> FS-950 ->
+#              FS-950
 #
 # Exit codes: 0 = package emitted; 1 = fail-closed validation diagnostic.
 # Diagnostics are written to stderr, one per line, prefixed 'diagnostic.'.
@@ -25,7 +25,7 @@ import re
 import sys
 from pathlib import Path
 
-TRACE_ID = "FS-950-HDS-010-SDS-010-SMS-050"
+TRACE_ID = "FS-950"
 
 # Live/runtime filesystem prefixes this module must never touch (MR/FC no-live
 # boundary). Input/output directories under these prefixes are rejected.

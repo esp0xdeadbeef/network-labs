@@ -51,7 +51,7 @@
                   addr6 = "fd42:dead:beef:ee::1/64";
                   endpoint = "198.51.100.20";
                   endpoint6 = "2001:db8:200::20";
-                  # FS-460-HDS-010-SDS-010-SMS-070 requires a target-only secret
+                  # FS-460 requires a target-only secret
                   # path to be a reference the trace can name, not a carried
                   # value.
                   endpointSourceFile = "/run/secrets/nebula-lighthouse-endpoint4";
@@ -62,10 +62,10 @@
               };
               provider = "nebula";
             };
-            # WireGuard provider overlay. FS-470-HDS-010-SDS-010-SMS-090 asserts
+            # WireGuard provider overlay. FS-470 asserts
             # that each WireGuard overlay's tunnel MTU is derived from the overlay
             # declaration and bound onto the matching access advertisements, and it
-            # reads `providerContract.profile.generatedPeer.mtu`. FS-460-HDS-010-SDS-010-SMS-070
+            # reads `providerContract.profile.generatedPeer.mtu`. FS-460
             # additionally traces the contract's ports and MTU to the declaration
             # and requires a target-only secret path to be a reference.
             "wg-egress" = {
@@ -80,7 +80,7 @@
                 interfaces = {
                   wan = "wan";
                   lan = "up-sel";
-                  vpn = "overlay-wg-egress";
+                  vpn = "wg-egress";
                 };
                 profile = {
                   mode = "generated-peer";
@@ -135,7 +135,7 @@
                   };
                 };
               };
-              # FS-460-HDS-010-SDS-010-SMS-070: the clab inventory must realize
+              # FS-460: the clab inventory must realize
               # the same overlay terminator as the nixos inventory. Both
               # inventories model one site; an empty `runtimeNodes` here would
               # make the clab render see an overlay with provider material and
@@ -151,7 +151,7 @@
                     "core"
                   ];
                   service = {
-                    interface = "overlay-wg-egress";
+                    interface = "wg-egress";
                     name = "wg-runtime";
                   };
                 };
@@ -217,7 +217,7 @@
   realization = {
     nodes = {
       esp0xdeadbeef-site-a-s-router-access-admin = {
-        # FS-800-HDS-030-SDS-020-SMS-030 consumes IAID and the PD request
+        # FS-800 consumes IAID and the PD request
         # identity and publishes one active generation identity plus an opaque
         # prefix handle. A PPPoE customer-side handoff with DHCPv6-PD is the
         # modeled shape for that; the credentials are file references, never

@@ -1,5 +1,0 @@
-# FS-960-HDS-010-SDS-016 SDS Template
-
-SDS template row for FS-960-HDS-010-SDS-016 software design — construction-only validation chain.
-
-Construction-only validation chain for SMS-040 and sibling traces.

@@ -1,1 +1,1 @@
-import ../GAMP/HAT/emulated-isp-residential-testnet/inventory-clab.nix
+import ./source/emulated-testnet/inventory-clab.nix

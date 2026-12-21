@@ -1,6 +1,6 @@
 # Ordered Offline Migration Plan
 
-Trace: FS-950-HDS-010-SDS-010-SMS-050
+Trace: FS-950
 
 1. Freeze the source baseline: record the versioned nixos repo flake.lock *-prod input nodes as the source pin manifest (already captured in inputs/source-pins.json).
 2. Bump flake.lock to the candidate coherent target pin set (flake.nix keeps floating refs per FS-985; flake.lock stays the sole authoritative revision-pinning surface).

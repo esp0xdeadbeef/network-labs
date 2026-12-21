@@ -20,7 +20,7 @@ let
     }
     // extra;
 
-  # FS-210-HDS-010-SDS-010-SMS-020: a public-ingress relation carries the
+  # FS-210: a public-ingress relation carries the
   # complete tuple authority beside the ordinary relation target. The authority
   # is the intent record; the compiled model is what the tests assert.
   mkPublicIngress =

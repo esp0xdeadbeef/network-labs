@@ -17,7 +17,7 @@
                   addr6 = "fd42:dead:beef:ee::1/64";
                   endpoint = "198.51.100.20";
                   endpoint6 = "2001:db8:200::20";
-                  # FS-460-HDS-010-SDS-010-SMS-070 requires a target-only secret
+                  # FS-460 requires a target-only secret
                   # path to be a reference the trace can name, not a carried
                   # value.
                   endpointSourceFile = "/run/secrets/nebula-lighthouse-endpoint4";
@@ -28,10 +28,10 @@
               };
               provider = "nebula";
             };
-            # WireGuard provider overlay. FS-470-HDS-010-SDS-010-SMS-090 asserts
+            # WireGuard provider overlay. FS-470 asserts
             # that each WireGuard overlay's tunnel MTU is derived from the overlay
             # declaration and bound onto the matching access advertisements, and it
-            # reads `providerContract.profile.generatedPeer.mtu`. FS-460-HDS-010-SDS-010-SMS-070
+            # reads `providerContract.profile.generatedPeer.mtu`. FS-460
             # additionally traces the contract's ports and MTU to the declaration
             # and requires a target-only secret path to be a reference.
             "wg-egress" = {
@@ -46,7 +46,7 @@
                 interfaces = {
                   wan = "wan";
                   lan = "up-sel";
-                  vpn = "overlay-wg-egress";
+                  vpn = "wg-egress";
                 };
                 profile = {
                   mode = "generated-peer";
@@ -101,14 +101,14 @@
                   };
                 };
               };
-              # FS-460-HDS-010-SDS-010-SMS-070: the intent declares
+              # FS-460: the intent declares
               # `wg-egress.terminateOn = "s-router-core-nebula"` and the model
               # publishes a provider contract for it, so the inventory MUST
               # realize the terminator and its carriage port here. An empty
               # `runtimeNodes` publishes an overlay that carries provider
               # material with no runtime interface, which is exactly the silent
               # empty projection the gate rejects. The interface is the
-              # contract's `interfaces.vpn` (`overlay-wg-egress`), on the same
+              # contract's `interfaces.vpn` (`wg-egress`), on the same
               # container that terminates the `nebula` overlay.
               runtimeNodes = {
                 s-router-core-nebula = {
@@ -121,7 +121,7 @@
                     "core"
                   ];
                   service = {
-                    interface = "overlay-wg-egress";
+                    interface = "wg-egress";
                     name = "wg-runtime";
                   };
                 };
@@ -185,7 +185,7 @@
   realization = {
     nodes = {
       esp0xdeadbeef-site-a-s-router-access-admin = {
-        # FS-800-HDS-030-SDS-020-SMS-030 consumes IAID and the PD request
+        # FS-800 consumes IAID and the PD request
         # identity and publishes one active generation identity plus an opaque
         # prefix handle. A PPPoE customer-side handoff with DHCPv6-PD is the
         # modeled shape for that; the credentials are file references, never

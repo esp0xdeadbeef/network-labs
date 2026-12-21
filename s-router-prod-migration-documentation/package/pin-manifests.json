@@ -1,5 +1,5 @@
 {
-  "trace": "FS-950-HDS-010-SDS-010-SMS-050",
+  "trace": "FS-950",
   "source": {
     "network-compiler": "878f54c735165d37f73156a445cbe688db743f0a",
     "network-control-plane-model": "c2d6ea82cda48cb13afcef1f6e346a69d8eea2d7",

@@ -1,1 +1,1 @@
-import ../GAMP/HAT/emulated-isp-residential-testnet/intent.nix
+import ./source/emulated-testnet/intent.nix

@@ -1,7 +1,7 @@
 { ... }:
 
 let
-  sharedSopsFile = ../GAMP/HAT/emulated-isp-residential-testnet/secrets/shared.yaml;
+  sharedSopsFile = ../fixtures/protected-test-secrets/emulated-testnet/secrets/shared.yaml;
 in
 {
   sops.secrets = {

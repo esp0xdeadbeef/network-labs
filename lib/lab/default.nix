@@ -7,55 +7,31 @@ let
   realization = inputs.network-realization-model.lib;
 
   base = import ./base.nix {
-    inherit
-      lib
-      compiler
-      forwardingModel
-      ;
+    inherit lib compiler forwardingModel;
   };
-  # The contract IDs are the three-digit FS-NNN rows from the controlled
-  # GAMP/FS/README.md; FS-4 is not an FS row.
+
   fsPattern = "FS-[0-9][0-9][0-9]";
-  tracePattern = "FS-[0-9][0-9][0-9]-HDS-[0-9][0-9][0-9]-SDS-[0-9][0-9][0-9]-SMS-[0-9][0-9][0-9](-[0-9A-Za-z][0-9A-Za-z-]*)?";
 
   validateScenarioRefs =
     args:
     let
       name = args.name or "unnamed";
       fs = args.fs or [ ];
-      trace = args.trace or null;
-      validFs = builtins.all (ref: builtins.match fsPattern ref != null) fs;
-      traceBelongsToFs =
-        trace == null
-        || builtins.any
-          (ref: builtins.substring 0 (builtins.stringLength ref + 1) trace == "${ref}-")
-          fs;
-      validTrace =
-        trace == null
-        || (builtins.match tracePattern trace != null && traceBelongsToFs);
+      validFs = fs != [ ] && builtins.all (ref: builtins.match fsPattern ref != null) fs;
     in
     if fs == [ ] then
       throw "lab scenario '${name}' must declare fs = [ \"FS-NNN\" ]"
     else if !validFs then
       throw "lab scenario '${name}' has an invalid FS reference"
-    else if !validTrace then
-      throw "lab scenario '${name}' has an invalid trace reference"
     else
       true;
 
   mkScenario =
     args:
     if validateScenarioRefs args then
-      base.mk (
-        args
-        // {
-          fs = args.fs or [ ];
-          trace = args.trace or null;
-        }
-      )
+      base.mk (args // { fs = args.fs or [ ]; })
     else
       throw "unreachable";
-
 in
 rec {
   scenario = args: mkScenario args;
@@ -64,9 +40,7 @@ rec {
     scenario:
     let
       compiled = compiler.compile scenario.intent;
-      forwarding = forwardingModel.buildFromCompilerInputs {
-        input = compiled;
-      };
+      forwarding = forwardingModel.buildFromCompilerInputs { input = compiled; };
       cpm = cpmLib.compileAndBuild {
         input = scenario.intent;
         inventory = scenario.inventory;
@@ -94,12 +68,7 @@ rec {
     in
     scenario
     // {
-      inherit
-        compiled
-        forwarding
-        cpm
-        bundle
-        ;
+      inherit compiled forwarding cpm bundle;
       site = cpmModel.data.${scenario.enterprise}.${scenario.site};
     };
 

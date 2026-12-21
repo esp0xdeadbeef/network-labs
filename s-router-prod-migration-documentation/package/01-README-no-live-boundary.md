@@ -1,6 +1,6 @@
 # s-router-prod Offline Latest-Pin Migration Package
 
-Trace: FS-950-HDS-010-SDS-010-SMS-050
+Trace: FS-950
 Owner: network-labs (supplier)
 
 ## No-Live Safety Boundary

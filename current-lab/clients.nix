@@ -1,1 +1,1 @@
-import ../GAMP/HAT/emulated-isp-residential-testnet/clients.nix
+import ./source/emulated-testnet/clients.nix

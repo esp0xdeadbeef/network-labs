@@ -1,1 +1,1 @@
-import ../GAMP/HAT/emulated-isp-residential-testnet/inventory-nixos.nix
+import ./inventory-nixos.nix

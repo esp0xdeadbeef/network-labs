@@ -1,1 +1,5 @@
-import ../GAMP/HAT/emulated-isp-residential-testnet/sops.nix
+{ ... }:
+
+{
+  sops.defaultSopsFile = ../fixtures/protected-test-secrets/emulated-testnet/secrets/shared.yaml;
+}

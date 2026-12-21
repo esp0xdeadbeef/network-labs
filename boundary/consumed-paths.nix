@@ -1,14 +1,14 @@
 # THE CONSUMED-PATH DECLARATION FOR network-labs.
 #
-# FS-172-HDS-020-SDS-010-SMS-010: "every canonical JSON pointer a repository reads
+# FS-172: "every canonical JSON pointer a repository reads
 # is declared, and every declared pointer is actually read". The audit is
-# `tests/FS-172-HDS-020-SDS-010-SMS-010-boundary-manifest.sh`.
+# `tests/FS-172.sh`.
 #
 # AUTHOR IT FROM THE FS ROWS THIS REPOSITORY IMPLEMENTS, NOT FROM WHAT THE CODE
 # READS. A declaration copied out of the source describes the current
 # implementation, which is what the audit exists to constrain; adding a path to
 # silence the audit is a lie about the boundary
-# (FS-172-HDS-020-SDS-010-SMS-010 §Module Responsibilities).
+# (FS-172 §Module Responsibilities).
 #
 # network-labs is the construction evidence for the FS-540 OpenConfig recursive
 # DNS peer posture row: `lib/validation-scheme.nix` realizes one schema-valid
@@ -24,7 +24,7 @@
 [
   {
     pointer = "canonicalSites.byEnterprise";
-    fs = "FS-540-HDS-010-SDS-010-SMS-050";
-    why = "the validated bundle's canonical site records, grouped by enterprise (FS-310-HDS-040-SDS-010-SMS-100 names the collection); the FS-540 OpenConfig DNS peer-posture construction mutates this projection so its seeded negatives reach the renderer, and the lab maps no other canonical collection";
+    fs = "FS-540";
+    why = "the validated bundle's canonical site records, grouped by enterprise (FS-310 names the collection); the FS-540 OpenConfig DNS peer-posture construction mutates this projection so its seeded negatives reach the renderer, and the lab maps no other canonical collection";
   }
 ]

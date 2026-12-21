@@ -1,1 +1,1 @@
-import ../GAMP/HAT/emulated-isp-residential-testnet/inventory-hetz.nix
+import ./source/emulated-testnet/inventory-hetz.nix

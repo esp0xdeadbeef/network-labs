@@ -1,5 +1,5 @@
 {
-  "comment": "FS-950-HDS-010-SDS-010-SMS-050 ordered offline migration plan with backup, checksum, idempotence, rollback and abort. Documentation/planning only: every step is a future, separately authorized maintenance operation. No step is executed by the module or its construction test.",
+  "comment": "FS-950 ordered offline migration plan with backup, checksum, idempotence, rollback and abort. Documentation/planning only: every step is a future, separately authorized maintenance operation. No step is executed by the module or its construction test.",
   "steps": [
     "Freeze the source baseline: record the versioned nixos repo flake.lock *-prod input nodes as the source pin manifest (already captured in inputs/source-pins.json).",
     "Bump flake.lock to the candidate coherent target pin set (flake.nix keeps floating refs per FS-985; flake.lock stays the sole authoritative revision-pinning surface).",

@@ -1,5 +1,5 @@
 {
-  "comment": "FS-950-HDS-010-SDS-010-SMS-050 user-supplied audit facts: override classifications, semantic delta summary, and candidate evaluation observations. Recorded, not validated; no production readiness is claimed from this record.",
+  "comment": "FS-950 user-supplied audit facts: override classifications, semantic delta summary, and candidate evaluation observations. Recorded, not validated; no production readiness is claimed from this record.",
   "overrides": [
     {
       "name": "hostName-lib.mkForce",
@@ -41,7 +41,7 @@
     {
       "id": "stateful-return-rules",
       "description": "policy and upstream-selector gain correct stateful 'ct state established,related' return rules",
-      "reference": "FS-950-HDS-010-SDS-010-SMS-050"
+      "reference": "FS-950"
     },
     {
       "id": "host-container-equivalence",

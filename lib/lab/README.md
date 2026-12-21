@@ -27,7 +27,7 @@ proves:
 lab.build {
   name = "bgp-dual-wan";
   fs = [ "FS-481" ];
-  trace = "FS-481-HDS-010-SDS-010-SMS-010";
+  trace = "FS-481";
   wan = "dual";
   routing = "bgp";
   tenants = [ "clients" "dmz" ];
@@ -48,10 +48,10 @@ The first behavioural slice is:
 
 | Scenario | Test | FS reference |
 | --- | --- | --- |
-| `bgp-dual-wan` | `tests/FS-481-HDS-010-SDS-010-SMS-010.sh` | FS-481 |
-| `dns-no-public-fallback` | `tests/FS-540-HDS-010-SDS-010-SMS-010.sh` | FS-540, FS-550 |
-| `tenant-isolation` | `tests/FS-310-HDS-040-SDS-010-SMS-100.sh` | FS-310 |
-| `public-ingress` | `tests/FS-210-HDS-010-SDS-010-SMS-020.sh` | FS-210 |
+| `bgp-dual-wan` | `tests/FS-481.sh` | FS-481 |
+| `dns-no-public-fallback` | `tests/FS-540.sh` | FS-540, FS-550 |
+| `tenant-isolation` | `tests/FS-310.sh` | FS-310 |
+| `public-ingress` | `tests/FS-210.sh` | FS-210 |
 
 The FS-481 slice asserts the selected BGP routing mode, both WAN exits, and the
 declared BGP control-plane traffic type (TCP port 179 for IPv4 and IPv6). Its
@@ -65,10 +65,10 @@ proves the positive assertion fails for that mutated scenario.
 Run the vertical slice directly from the repository root:
 
 ```sh
-bash tests/FS-481-HDS-010-SDS-010-SMS-010.sh   # bgp-dual-wan
-bash tests/FS-540-HDS-010-SDS-010-SMS-010.sh   # dns-no-public-fallback
-bash tests/FS-310-HDS-040-SDS-010-SMS-100.sh   # tenant-isolation
-bash tests/FS-210-HDS-010-SDS-010-SMS-020.sh   # public-ingress
+bash tests/FS-481.sh   # bgp-dual-wan
+bash tests/FS-540.sh   # dns-no-public-fallback
+bash tests/FS-310.sh   # tenant-isolation
+bash tests/FS-210.sh   # public-ingress
 ```
 
 Each script recompiles both its positive scenario and its mutated negative
@@ -90,8 +90,8 @@ scratch="$(mktemp -d)"
 git clone --quiet "$(git rev-parse --show-toplevel)" "$scratch/network-labs"
 sed -i 's/^  enabled = routing == "bgp";$/  enabled = false;/' \
   "$scratch/network-labs/lib/lab/bgp.nix"
-(cd "$scratch/network-labs" && bash tests/FS-481-HDS-010-SDS-010-SMS-010.sh)
-# expected: FAIL FS-481-HDS-010-SDS-010-SMS-010 lab-bgp-dual-wan
+(cd "$scratch/network-labs" && bash tests/FS-481.sh)
+# expected: FAIL FS-481 lab-bgp-dual-wan
 #           "positive": false
 rm -rf "$scratch"
 ```

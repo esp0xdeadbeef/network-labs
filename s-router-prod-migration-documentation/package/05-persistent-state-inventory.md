@@ -1,6 +1,6 @@
 # Persistent-State Inventory and State-Schema Migration Map
 
-Trace: FS-950-HDS-010-SDS-010-SMS-050
+Trace: FS-950
 
 Only durable modeled state that must survive is migrated, using
 FS-860 and FS-880 contracts. Derived network/rendered configuration
@@ -17,7 +17,7 @@ target pins and never migrated as authoritative data.
 - backupArtifact: `offline-export/kea-leases-<vlan>.tar (user-copied into the declared offline-export root by a separately authorized maintenance operation)`
 - checksum: `sha256 recorded per exported lease file in the provenance manifest of the declared offline-export root`
 - conversionProcedure: `none — retain memfile schema and StateDirectory=kea semantics per FS-860/FS-880; a schema conversion requires separate approval`
-- validationPredicate: `each exported lease file parses as Kea memfile CSV and every lease belongs to the declared per-VLAN namespace (FS-880-HDS-010-SDS-010-SMS-010 lease namespace owner scope)`
+- validationPredicate: `each exported lease file parses as Kea memfile CSV and every lease belongs to the declared per-VLAN namespace (FS-880 lease namespace owner scope)`
 - rollbackSource: `offline-export/kea-leases-<vlan>.tar restored to the identical path class`
 - idempotenceKey: `kea-leases-per-vlan-memfile-v1`
 
