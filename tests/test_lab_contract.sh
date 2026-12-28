@@ -58,8 +58,35 @@ lib: let
   publicIngressNegative = !(builtins.any (id: builtins.match "allow-.*public-web" id != null) plainRelations);
   currentIntent = import (ws + "/network-labs/current-lab/intent.nix");
   currentInventory = import (ws + "/network-labs/current-lab/inventory-nixos.nix");
+  currentInventoryClab = import (ws + "/network-labs/current-lab/inventory-clab.nix");
   currentMetadata = import (ws + "/network-labs/current-lab/metadata.nix");
   currentSourcesExist = builtins.pathExists (ws + "/network-labs/" + currentMetadata.sourcePath);
+  peerDnsNodes = inventory:
+    let
+      nodes = (inventory.realization or { }).nodes or { };
+      matches = name:
+        let
+          services = (nodes.${name}.services or { });
+          pppoe = services.pppoe or { };
+          client = pppoe.client or { };
+        in
+        (client.usePeerDns or false) == true;
+    in
+    builtins.filter matches (builtins.attrNames nodes);
+  peerDnsConfigured = inventory:
+    let
+      nodes = (inventory.realization or { }).nodes or { };
+      missing = builtins.filter
+        (name:
+          let
+            services = (nodes.${name}.services or { });
+            dns = services.dns or { };
+            dnsFile = dns.dnsFile or null;
+          in
+          !(builtins.isString dnsFile && dnsFile != ""))
+        (peerDnsNodes inventory);
+    in
+    peerDnsNodes inventory != [ ] && missing == [ ];
 in {
   bgpSelected = builtins.elem "bgp" bgpTypes || (bgp.compiled.sites.esp0xdeadbeef.lab.routing or null) != null;
   bgpControlPlaneType = builtins.any (t: t.name == "bgp" && builtins.any (m: builtins.elem 179 (m.dports or [ ])) t.match) bgp.compiled.sites.esp0xdeadbeef.lab.communicationContract.trafficTypes;
@@ -79,6 +106,7 @@ in {
     && builtins.isAttrs currentInventory
     && currentSourcesExist
     && builtins.isString currentMetadata.sourcePath;
+  currentPeerDnsConfigured = peerDnsConfigured currentInventory && peerDnsConfigured currentInventoryClab;
 }
 NIX
 

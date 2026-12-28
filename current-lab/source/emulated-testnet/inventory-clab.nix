@@ -1138,6 +1138,9 @@ withSatEspRuntimeTargets (selectorFabricLinkRealization {
           };
         };
         services = {
+          dns = {
+            dnsFile = "/run/secrets/isp-dns";
+          };
           pppoe = {
             client = {
               credentials = {
@@ -1188,6 +1191,9 @@ withSatEspRuntimeTargets (selectorFabricLinkRealization {
           };
         };
         services = {
+          dns = {
+            dnsFile = "/run/secrets/isp-dns";
+          };
           pppoe = {
             client = {
               credentials = {
@@ -2692,6 +2698,9 @@ withSatEspRuntimeTargets (selectorFabricLinkRealization {
           };
         };
         services = {
+          dns = {
+            dnsFile = "/run/secrets/isp-dns";
+          };
           pppoe = {
             client = {
               credentials = {
@@ -2763,6 +2772,9 @@ withSatEspRuntimeTargets (selectorFabricLinkRealization {
           };
         };
         services = {
+          dns = {
+            dnsFile = "/run/secrets/isp-dns";
+          };
           pppoe = {
             client = {
               credentials = {
