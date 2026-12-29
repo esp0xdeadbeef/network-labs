@@ -1,5 +1,5 @@
 {
-  layer = "FAT";
+  layer = "HAT";
   selector = "current-lab";
   sourceKind = "current-lab-source";
   sourceRoot = "current-lab/source/emulated-testnet";
