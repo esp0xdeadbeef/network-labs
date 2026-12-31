@@ -114,10 +114,8 @@
       ...
     }:
     let
-      systems = [
-        "x86_64-linux"
-        "aarch64-linux"
-      ];
+      fragment = import ./shared/flake-fragment.nix { inherit (nixpkgs) lib; };
+      systems = fragment.systems;
       forAllSystems = nixpkgs.lib.genAttrs systems;
 
       examplesDir = ./examples;
@@ -158,19 +156,7 @@
           pkgs = nixpkgs.legacyPackages.${system};
         in
         {
-          default = pkgs.mkShell {
-            name = "network-tests";
-            packages = [
-              pkgs.git
-              pkgs.jq
-              pkgs.openssh
-              pkgs.python3
-              pkgs.ripgrep
-              pkgs.zstd
-              pkgs.sops
-              pkgs.age
-            ];
-          };
+          default = fragment.mkTestShell pkgs (with pkgs; [ sops age ]);
         }
       );
 
